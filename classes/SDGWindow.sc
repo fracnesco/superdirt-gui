@@ -904,7 +904,7 @@ SDGWindow {
 			MenuAction(if(track.notNil) { "paste effect track %".format(this.class.effectShortName(track[\name])) } { "paste effect track" }, {
 				if(sdg.pasteTrack(i).isNil) { hints.note("orbit % has % already, or it is gone".format(i, track[\name])) }
 			}).enabled_(track.notNil)
-		]));
+		] ++ this.prNodeTreeActions({ dirt.orbits[i] !? (_.group) })));
 		menu.front;
 	}
 
@@ -1366,7 +1366,7 @@ SDGWindow {
 			}).enabled_((sdg.insertClipboard ? []).notEmpty),
 			MenuAction.separator,
 			MenuAction("remove", { sdg.removeInsert(insert) })
-		]));
+		] ++ this.prNodeTreeActions({ insert.node })));
 		menu.front;
 	}
 
@@ -2003,6 +2003,15 @@ SDGWindow {
 			meters: meters, fader: fader, faderText: faderText)
 	}
 
+	// a menu's last item: the node in ServerPanel's node tree, which says what
+	// it is (SDGNodeInfo). nodeFunc answers the Node, or nil; greyed without ServerPanel
+	prNodeTreeActions { |nodeFunc|
+		^[
+			MenuAction.separator,
+			MenuAction("show in the node tree", { sdg.showNode(nodeFunc.value) }).enabled_(sdg.canShowNodes)
+		]
+	}
+
 	// right click on a track's name: copy it, with its parameters, level and inserts
 	prShowTrackMenu { |track|
 		menu !? (_.destroy);
@@ -2014,7 +2023,8 @@ SDGWindow {
 				hints.note("% copied - paste it with paste under the tracks, or a right click on an orbit's name".format(track.shortName))
 			}),
 			MenuAction("copy its inserts (%)".format(track.inserts.size), { sdg.copyInserts(track.inserts) })
-				.enabled_(track.inserts.notEmpty)
+				.enabled_(track.inserts.notEmpty),
+			*this.prNodeTreeActions({ track.fx !? (_.synth) ?? { track.nodes.first } })
 		);
 		menu.front;
 	}
