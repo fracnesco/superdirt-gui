@@ -150,6 +150,7 @@ SuperDirtGUI {
 	var tidalLog;			// the SDGTidalLog, made when first asked for
 	var midi;				// the SDGMidi, made when first asked for
 	var sleep;				// the SDGSleep: when orbits sleep, started once the orbits exist
+	var freed = false;		// after free: tags, midi and sleep are never made again
 	var <fxControl;			// the SDGFxControl: inserts played from Tidal, and the lfos' clock
 	var <nodeInfo;			// the SDGNodeInfo: what our nodes are, for ServerPanel's node tree
 	var pickers;			// DirtOrbit -> [our diversion, the one it replaced]
@@ -184,7 +185,7 @@ SuperDirtGUI {
 		fxControl = SDGFxControl(this);
 		nodeInfo = SDGNodeInfo(this);
 		CmdPeriod.add(this);
-		this.prWhenOrbitsExist { this.prInstallTagPicker; this.prWatchTree; this.sleep.start };
+		this.prWhenOrbitsExist { this.prInstallTagPicker; this.prWatchTree; this.sleep !? (_.start) };
 	}
 
 	// A cmd-period: CmdPeriod.run has just cleared both clocks and freed every
@@ -2090,7 +2091,8 @@ SuperDirtGUI {
 
 	// ----- tags (see SDGSampleTags)
 
-	tags { ^tags ?? { tags = SDGSampleTags(this) } }
+	// nil after free: a window's close hook asking for it must not make a new one
+	tags { ^tags ?? { if(freed.not) { tags = SDGSampleTags(this) } } }
 
 	// ----- sync (see SDGSync): long samples on one tempo and in one key, as Tidal code
 
@@ -2102,12 +2104,12 @@ SuperDirtGUI {
 
 	// ----- controllers (see SDGMidi): Modality's MKtls mapped onto the mixer, and Tidal's cF
 
-	midi { ^midi ?? { midi = SDGMidi(this) } }
+	midi { ^midi ?? { if(freed.not) { midi = SDGMidi(this) } } }
 
 	// ----- settings (SDGSettings, kept between runs)
 
 	// when an orbit sleeps: SDGSleep (enabled, seconds)
-	sleep { ^sleep ?? { sleep = SDGSleep(this) } }
+	sleep { ^sleep ?? { if(freed.not) { sleep = SDGSleep(this) } } }
 
 	// the settings window, SDGSettingsWindow
 	settings { ^SDGSettingsWindow(this) }
@@ -2311,6 +2313,7 @@ SuperDirtGUI {
 	// window. synthdefs stay on the server; they do no harm and tidal may still
 	// be using them
 	free {
+		freed = true;
 		// the master's orbits go back to the hardware
 		returns.copy.do { |ret| this.removeReturn(ret) };
 		this.removeMaster;
@@ -2327,7 +2330,8 @@ SuperDirtGUI {
 		this.prRemoveSamplePlayers;
 		this.prRemoveGlobalEffects;
 		this.prRemoveTagPicker;
-		tags !? (_.stop);
+		tags !? (_.free);
+		tags = nil;
 		sync !? (_.free);
 		sync = nil;
 		tidalLog !? (_.free);
@@ -2351,6 +2355,8 @@ SuperDirtGUI {
 		globalEffectSpecs = [];
 		controlWindow !? { |w| { w.close }.defer };
 		controlWindow = nil;
+		// the settings window would send to a freed loader
+		SDGSettingsWindow.current !? { |w| if(w.sdg === this) { { w.close }.defer } };
 		if(current === this) { current = nil };
 		this.prRemoveEditorHost;
 		this.changed(\loaded);

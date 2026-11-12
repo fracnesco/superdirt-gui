@@ -247,7 +247,7 @@ SDGSyncWindow {
 	prClosed {
 		CmdPeriod.remove(this);
 		sync.removeDependant(this);
-		sync.tags.removeDependant(this);
+		sync.tags !? { |t| t.removeDependant(this) };	// nil after sdg.free
 		sync.stop;
 		try { windowBounds = window.bounds };	// gone already when the window closed itself
 	}

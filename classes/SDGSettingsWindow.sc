@@ -27,7 +27,7 @@ SDGSettingsWindow {
 	init {
 		font = Font(Font.defaultSansFace, 11);
 		this.prBuild;
-		sdg.sleep.addDependant(this);
+		sdg.sleep !? (_.addDependant(this));
 		sdg.addDependant(this);
 		this.refresh;
 		window.front;
@@ -48,7 +48,7 @@ SDGSettingsWindow {
 		heading = StaticText().string_("orbit sleep")
 			.font_(Font.sansSerif(13, true)).stringColor_(SDGWindow.colAccent);
 		sleepCheck = CheckBox().string_("sleep when silent").font_(font)
-			.action_({ |c| sdg.sleep.enabled = c.value });
+			.action_({ |c| sdg.sleep !? { |sl| sl.enabled = c.value } });
 		hints.attach(sleepCheck, "on: a silent orbit pauses its effects, meter and output to save CPU (SuperDirt's way)"
 			" - off: orbits never pause");
 		after = StaticText().string_("after").stringColor_(SDGWindow.colText).font_(font);
@@ -56,11 +56,14 @@ SDGSettingsWindow {
 			.clipLo_(SDGSleep.graceTime).clipHi_(SDGSleep.maxSeconds)
 			.decimals_(0).step_(1).scroll_step_(1)
 			.action_({ |b|
-				var v = b.value, cur = sdg.sleep.seconds;
-				// 5 to 7 cannot be done: a step up from 4 goes to 8, down from 8 to 4
-				if(v > 4 and: { v < 8 } and: { v != cur }) { v = if(v > cur) { 8 } { 4 } };
-				sdg.sleep.seconds = v;
-				this.refresh
+				var sl = sdg.sleep, v = b.value, cur;
+				sl !? {
+					cur = sl.seconds;
+					// 5 to 7 cannot be done: a step up from 4 goes to 8, down from 8 to 4
+					if(v > 4 and: { v < 8 } and: { v != cur }) { v = if(v > cur) { 8 } { 4 } };
+					sl.seconds = v;
+					this.refresh
+				}
 			});
 		hints.attach(secondsBox, "seconds of silence before an orbit sleeps - 4 is SuperDirt's own and the shortest,"
 			" then 8 and up (5 to 7 cannot be done: they become 4 or 8)");
@@ -109,7 +112,7 @@ SDGSettingsWindow {
 
 	refresh {
 		var sleep = sdg.sleep, on;
-		if(this.isOpen.not) { ^this };
+		if(this.isOpen.not or: { sleep.isNil }) { ^this };
 		on = sleep.enabled;
 		sleepCheck.value = on;
 		secondsBox.value = sleep.seconds;
@@ -129,7 +132,7 @@ SDGSettingsWindow {
 	}
 
 	prClosed {
-		sdg.sleep.removeDependant(this);
+		sdg.sleep !? { |sl| sl.removeDependant(this) };	// nil after sdg.free
 		sdg.removeDependant(this);
 		try { windowBounds = window.bounds };
 		if(current === this) { current = nil };

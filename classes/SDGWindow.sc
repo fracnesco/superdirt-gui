@@ -2249,8 +2249,10 @@ SDGWindow {
 	// every mappable view gets a blue ground, and the one waiting for the controller orange
 	prMidiPaint { |entry|
 		var view = entry[\view], style = entry[\style];
-		var mapped = sdg.midi.mapFor(entry[\address]).notNil;
-		var armed = sdg.midi.armed !? { |t| t.address == entry[\address] } ? false;
+		// sdg.midi is nil after sdg.free (a rebuild can still run before the window closes)
+		var midi = sdg.midi;
+		var mapped = midi !? { midi.mapFor(entry[\address]).notNil } ? false;
+		var armed = midi !? { midi.armed !? { |t| t.address == entry[\address] } } ? false;
 		var ground = case { armed } { colAccent } { midiLearning } { Color(0.2, 0.3, 0.42) } { nil };
 		var value;
 		if(view.isClosed) { ^this };
@@ -4138,10 +4140,13 @@ SDGWindow {
 		try { sdg.stopMeters };
 		busManager !? { busManager.removeDependant(this) };
 		sdg.removeDependant(this);
-		sdg.midi.removeDependant(this);
-		if(midiLearning) { sdg.midi.cancelLearn };
-		{ sdg.midi.changed(\learnMode, false) }.defer(0.05);	// once the window is gone
-		sdg.tags.removeDependant(this);
+		// after sdg.free these answer nil, and nothing is made again to be told
+		sdg.midi !? { |m|
+			m.removeDependant(this);
+			if(midiLearning) { m.cancelLearn };
+			{ m.changed(\learnMode, false) }.defer(0.05);	// once the window is gone
+		};
+		sdg.tags !? { |t| t.removeDependant(this) };
 		tagDialog !? { |w| if(w.isClosed.not) { w.close } };
 		tagDialog = nil;
 		menu !? (_.destroy);
