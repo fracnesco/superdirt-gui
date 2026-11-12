@@ -1,0 +1,62 @@
+TITLE:: SDGNodeInfo
+summary:: tells ServerPanel's node tree what SuperDirtGUI's nodes and busses are
+categories:: Libraries>SuperDirtGUI
+related:: Classes/SuperDirtGUI, Classes/SDGInsert, Classes/SDGTrack, Classes/SDGReturn
+
+DESCRIPTION::
+ServerPanel's node tree (code::SPTree::, the sc-server-panel quark) has an inspector that says what a node is. It knows an Ndef, SuperDirt's orbits and their effects; this tells it the rest from SuperDirtGUI's own model:
+
+list::
+## an orbit's fader, an insert (kind, orbit or track, before or after the track's effect, bypassed, the Tidal name it listens under), a track's send and return, an effect track (with its file), an orbit's send into a return, a return's or the master's out and links, a return's head, an orbit's sleep watcher;
+## for a synth of one event, the content file that made it: a synth, a sample player, a module;
+## names for busses: a track's in and out, a return's in, tap and feedback bus, an orbit's tap;
+## names for the returns' and master's groups.
+::
+
+link::Classes/SuperDirtGUI:: makes one (code::~sdg.nodeInfo::) and removes it in code::free::. ServerPanel is looked up by name: without it this does nothing, and link::Classes/SuperDirtGUI#-showNode:: says how to install it.
+
+code::
+~sdg.showNode(~sdg.insertsOf(0)[0].node);   // the tree, on an insert
+::
+
+CLASSMETHODS::
+
+METHOD:: new
+Made by link::Classes/SuperDirtGUI::.
+ARGUMENT:: sdg
+The loader.
+
+METHOD:: treeClass
+code::SPTree::, or nil when ServerPanel is not installed.
+
+INSTANCEMETHODS::
+
+METHOD:: describe
+What a node is, for code::SPTree.describers::.
+ARGUMENT:: node
+An Event with code::id::, code::kind::, code::def::, code::path:: and maybe code::controls::.
+RETURNS:: an link::Classes/Event:: (code::name::, code::where::, code::text::, code::file::, code::actions::), or nil
+
+METHOD:: insertEntry
+What an insert's node is.
+ARGUMENT:: ins
+An link::Classes/SDGInsert::.
+RETURNS:: an link::Classes/Event::
+
+METHOD:: busName
+A bus of this loader's in words, or nil.
+ARGUMENT:: rate
+code::\audio:: or code::\control::.
+ARGUMENT:: index
+The bus index.
+
+METHOD:: label
+Names for the returns' and master's groups.
+ARGUMENT:: labels
+code::SPTree::'s nodeID -> name dictionary.
+
+METHOD:: sdg
+The loader.
+
+METHOD:: free
+Take the describer, bus names and labels out of code::SPTree::.

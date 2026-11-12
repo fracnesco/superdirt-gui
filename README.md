@@ -571,6 +571,18 @@ code and runs when loaded, so only load ones you trust. What cannot come back on
 another machine (a plugin it does not have, say) is left out with a warning, and
 the rest loads. See [SDGSession](HelpSource/Classes/SDGSession.schelp).
 
+### Which synth is what
+
+With [ServerPanel](https://github.com/fracnesco/sc-server-panel) installed, a
+right click on an orbit's name, an insert or a track has **show in the node
+tree**: the server's node tree opens on it, and its inspector says what each
+synth is - an orbit's fader, an insert and where it sits, a track's send and
+return, a send into a return, the master's out, and for a synth of one event the
+file that made it (a synth, a sample player, a module). It shows each synth's
+controls (change them there), the busses it reads and writes by name, whether it
+is asleep, and buttons to trace, pause or scope it. Its **recent** list catches
+the synths of events, which live a moment. `~sdg.showNode(node)` does it from code.
+
 ## Tags, bpm and key
 
 Every sample in the library is analysed in the background once the window is
@@ -701,6 +713,7 @@ mouse wheel where it says two fingers.
 | [classes/SDGMaster.sc](classes/SDGMaster.sc) | the master track: everything not sent direct, a mastering chain, the hardware output |
 | [classes/SDGInsert.sc](classes/SDGInsert.sc) | an insert on an orbit - an eq, a compressor, an insight or a VST plugin - and the target its ParaEQ or Compressor drives |
 | [classes/SDGHintBar.sc](classes/SDGHintBar.sc) | the strip along the bottom of both windows that says what the pointer is over |
+| [classes/SDGNodeInfo.sc](classes/SDGNodeInfo.sc) | tells ServerPanel's node tree what the mixer's synths and busses are |
 | [synths/example-synth.scd](synths/example-synth.scd) | template for a Tidal synth, `sdgsine` |
 | [synths/sdgacid.scd](synths/sdgacid.scd) | a 303-like voice with a filter envelope, accent and slide, `sdgacid` |
 | [synths/sdgsupersaw.scd](synths/sdgsupersaw.scd) | seven detuned saws, wide, for chords and stabs, `sdgsupersaw` |
@@ -743,8 +756,7 @@ mouse wheel where it says two fingers.
 | [examples/tidal/](examples/tidal/README.md) | `boot.hs`, the Tidal boot file with every word and the functions (`functions/`); `multi target tidal/`, a boot that sends to TouchDesigner too; then `lessons/`, the same from Tidal, a file per thing: the parameter shortcuts, the synth, the module, choosing a player, the warp player, the global effect, your own copies, all of it together; then music: IDM in two manners, acid, arpeggios, stuttery beats, every voice in `synths/`, ten sample readers, samples picked by their tags, the drum machine family by family, effects for drums, pointillistic trance arpeggios after Lorenzo Senni, loops on one tempo with loopAt and chop; then five pieces of nine parts each, meant to play at once - drum and bass, ambient, electro, polyrhythms, big beat |
 | [examples/grooves/](examples/grooves/) | a Tidal study in rhythm on the library - the Egyptian maqsum at jungle speed, chopped like the Amen, in the manner of ABADIR - with variations, a section that pushes it, and lines that drift by themselves; the Haskell functions that change a running pattern in place, crossfade scenes as an Octatrack does, and pick sample players are in `examples/tidal/functions/` |
 | [examples/pdef/](examples/pdef/) | the same sounds sequenced from SuperCollider with Pdefs and no Tidal: an `\sdg` event type that keeps a Pbind's beats, cycles and levels in line with Tidal's, then first beats, synths and scales, a step-grid drum machine, acid with slides, effects and the mixer from code, live changes, polyrhythm and euclid, chance and Markov chains, sliced breaks, a piece in sections; its README sets Tidal and Pbind side by side |
-| [install.scd](install.scd) | symlinks the repository into the extensions folder |
-| [install-quarks.scd](install-quarks.scd) | installs every optional quark (BusManager, BusRecorder, DigitDrag, ServerPanel, the inserts, Modality) in one go, and checks what you have |
+| [install.scd](install.scd) | installs every optional quark (BusManager, BusRecorder, DigitDrag, ServerPanel, the inserts, Modality) in one go, and checks what you have |
 | [superdirt-gui.quark](superdirt-gui.quark) | the quark manifest, named after the repository so `Quarks` can find it |
 
 ## More

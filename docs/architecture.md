@@ -46,6 +46,7 @@ lives in its synth, and a return track, because it belongs to no orbit. See
 | `SDGMidi` | controllers on the mixer, through the Modality toolkit, and Tidal's `cF` controls: `~sdg.midi` | the mappings, the controllers they use, what learn is waiting for |
 | `SDGMidiMap`, `SDGMidiTarget` | one element of one controller moving one thing; that thing, by an address that survives rebuilds and sessions | the range, curve, takeover and button mode; nothing |
 | `SDGMidiWindow` | the controllers and the mappings, one at a time in depth | nothing of its own |
+| `SDGNodeInfo` | what the mixer's synths and busses are, for ServerPanel's node tree (`SPTree.describers`, `busNamers`, `labellers`): `~sdg.nodeInfo`, `~sdg.showNode` | a map node id -> description, made again at most four times a second |
 | `SDGTidalLog`, `SDGTidalLogWindow` | every event Tidal sends, as a line of text, and its window: `~sdg.tidalLog` | the last lines, the filter; an `OSCFunc` of its own while listening |
 
 `SuperDirtGUI` knows nothing of the window: all it does is `changed`. Everything

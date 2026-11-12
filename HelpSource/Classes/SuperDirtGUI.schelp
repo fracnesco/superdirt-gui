@@ -609,6 +609,21 @@ RETURNS:: nil when it was renamed, else a String saying what is wrong.
 METHOD:: fxControl
 The link::Classes/SDGFxControl:: that plays the inserts from Tidal and keeps their lfos on the cycle.
 
+METHOD:: nodeInfo
+The link::Classes/SDGNodeInfo:: that tells ServerPanel's node tree what this loader's nodes are: faders, inserts, tracks, returns, the content file of an event's synth. Nil after link::#-free::; does nothing without ServerPanel.
+
+METHOD:: showNode
+Open ServerPanel's node tree (code::SPTree::, the sc-server-panel quark) on a node, its inspector saying what it is. The window's right-click menus on an orbit, an insert and a track have strong::show in the node tree::.
+code::
+~sdg.showNode(~sdg.insertsOf(0)[0].node);   // an insert
+~sdg.showNode;                               // SuperDirt's group
+::
+ARGUMENT:: nodeID
+A node id or a link::Classes/Node::; nil for SuperDirt's group.
+
+METHOD:: canShowNodes
+Whether ServerPanel is installed, so link::#-showNode:: can open its tree.
+
 METHOD:: insertsOf
 The inserts of an orbit, in the order the signal goes through them.
 ARGUMENT:: orbitIndex
