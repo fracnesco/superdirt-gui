@@ -40,11 +40,16 @@ SDGSampleTags {
 	classvar <>bpmTolerance = 0.03;			// a bpm query matches within this share
 	classvar <>bpmMultiples = #[0.25, 0.5, 1, 2, 4];
 	classvar <>chunk = 24;					// files whose dates are read in one call
+	classvar bakDone;						// tags files whose .bak was refreshed this session
 
 	var <sdg, <records, <manual;
 	var queue, queued, <routine, <done = 0, <total = 0;
 	var <stamp = 0;							// bumped on every change: what query caches look at
 	var saveRecordsPending = false, saveManualPending = false;
+	var shutdownFunc;						// writes what is pending when sclang quits
+	var <manualFile, <recordsFile;			// the files of the folder it was made with
+	var manualRefused = false;				// a damaged tags.tsv no copy could be kept of
+	var freed = false;						// after free: saves still on the clock write nothing
 	var queryCache, queryStamp;
 
 	// the analysis, from the sc-sample-editor quark; nil when it is not installed
@@ -97,7 +102,21 @@ SDGSampleTags {
 		queue = List.new;
 		queued = Set.new;
 		queryCache = Dictionary.new;
+		// the folder as it is now: a check that points the class elsewhere and
+		// back before free still writes into its own folder, never the user's
+		manualFile = this.class.manualPath;
+		recordsFile = this.class.recordsPath;
 		this.load;
+		shutdownFunc = { this.flush };
+		ShutDown.add(shutdownFunc);
+	}
+
+	// writes what is pending now, then forgets the quit hook
+	free {
+		this.stop;
+		this.flush;
+		freed = true;
+		shutdownFunc !? { ShutDown.remove(shutdownFunc); shutdownFunc = nil };
 	}
 
 	dirt { ^sdg !? (_.dirt) }
@@ -366,6 +385,9 @@ SDGSampleTags {
 	// batch it was in the middle of goes back to the front, and it runs again
 	prResume {
 		routine = nil;
+		// the saves it had scheduled went with the clock: write them now, or
+		// the flags stay up and nothing is written again this session
+		this.flush;
 		this.class.prBreathing(false);
 		queued.do { |p| if (queue.includes(p).not) { queue.addFirst(p) } };
 		this.prRun;
@@ -538,9 +560,42 @@ SDGSampleTags {
 	// ------------------------------------------------------------ files
 
 	load {
-		records = this.class.readRecords(this.class.recordsPath);
-		manual = this.class.readManual(this.class.manualPath);
+		var minFields = 7, aside;
+		// a replace cut short leaves the whole new file as .tmp
+		this.class.prRecover(recordsFile, this.class.recordKeys.size + 3);
+		this.class.prRecover(manualFile, minFields);
+		// a damaged tags.tsv is read as far as it goes and written over by the
+		// next save, so a copy of it is kept first; no copy, no save
+		if (File.exists(manualFile) and: { this.class.prCheckFile(manualFile, minFields).isNil }) {
+			aside = SDGSettings.keepAside(manualFile);
+			if (aside.notNil) {
+				"SDGSampleTags: % is damaged - read as far as it goes, a copy kept as %".format(manualFile, aside).warn;
+			} {
+				manualRefused = true;
+				"SDGSampleTags: % is damaged and no copy of it could be made - tags set by hand are not saved this session".format(manualFile).warn;
+			};
+		};
+		records = this.class.readRecords(recordsFile);
+		manual = this.class.readManual(manualFile);
+		this.prRefreshBak;
 		stamp = stamp + 1;
+	}
+
+	// .bak: tags.tsv as loaded, once a session, only when it reads whole and
+	// never from one with fewer samples than the .bak already has
+	prRefreshBak {
+		var bak = manualFile ++ ".bak", n, nBak;
+		bakDone = bakDone ?? { Set.new };
+		if (bakDone.includes(manualFile)) { ^this };
+		n = this.class.prCheckFile(manualFile, 7);
+		if (n.isNil or: { n == 0 }) { ^this };
+		bakDone.add(manualFile);
+		nBak = this.class.prCheckFile(bak, 7);
+		if (nBak.notNil and: { n < nBak }) {
+			"SDGSampleTags: % has % samples, its .bak % - .bak left as it was".format(manualFile, n, nBak).warn;
+			^this
+		};
+		this.class.prCopy(manualFile, bak);
 	}
 
 	// writes wait a moment, so a queue of a hundred files writes once
@@ -548,19 +603,26 @@ SDGSampleTags {
 		if (which == \manual) {
 			if (saveManualPending) { ^this };
 			saveManualPending = true;
-			AppClock.sched(0.5, { saveManualPending = false; this.saveManual; nil });
+			// a flush or free since then has written it (or must not): nothing to do
+			AppClock.sched(0.5, { if (saveManualPending and: { freed.not }) { saveManualPending = false; this.saveManual }; nil });
 		} {
 			if (saveRecordsPending) { ^this };
 			saveRecordsPending = true;
-			AppClock.sched(3, { saveRecordsPending = false; this.saveRecords; nil });
+			AppClock.sched(3, { if (saveRecordsPending and: { freed.not }) { saveRecordsPending = false; this.saveRecords }; nil });
 		};
 	}
 
 	save { this.saveRecords; this.saveManual }
 
-	saveRecords { this.class.writeRecords(this.class.recordsPath, records) }
+	// the saves still waiting, at once
+	flush {
+		if (saveManualPending) { saveManualPending = false; this.saveManual };
+		if (saveRecordsPending) { saveRecordsPending = false; this.saveRecords };
+	}
 
-	saveManual { this.class.writeManual(this.class.manualPath, manual) }
+	saveRecords { this.class.writeRecords(recordsFile, records) }
+
+	saveManual { if (manualRefused.not) { this.class.writeManual(manualFile, manual) } }
 
 	*recordKeys {
 		^#[version, size, mtime, duration, numChannels, sampleRate, bpm, bpmConfidence, bpmSure, beatOffset,
@@ -571,18 +633,130 @@ SDGSampleTags {
 	// one line per file: the path, the numbers in recordKeys' order, the
 	// tags, the onsets in ms - tab-separated, "-" for nil
 	*writeRecords { |path, recs|
-		var file, keys = this.recordKeys;
-		this.prEnsureFolder;
-		file = File(path, "w");
-		if (file.isOpen.not) { "SDGSampleTags: cannot write %".format(path).warn; ^nil };
-		file.write("# superdirt-gui sample analysis - delete it to analyse everything again\n");
+		var file, keys = this.recordKeys, tmp = path ++ ".tmp", bytes = 0, put;
+		this.prEnsureFolder(path.dirname);
+		file = File(tmp, "w");
+		if (file.isOpen.not) { "SDGSampleTags: cannot write %".format(tmp).warn; ^nil };
+		put = { |str| file.write(str); bytes = bytes + str.size };
+		put.("# superdirt-gui sample analysis - delete it to analyse everything again\n");
+		put.(this.prCountLine(recs.size));
 		recs.keysValuesDo { |p, r|
 			var fields = keys.collect { |k| this.prField(r[k]) };
-			file.write(p ++ "\t" ++ fields.join("\t") ++ "\t" ++ (r[\auto] ? []).join(",")
+			put.(p ++ "\t" ++ fields.join("\t") ++ "\t" ++ (r[\auto] ? []).join(",")
 				++ "\t" ++ (r[\onsets] ? []).collect { |t| (t * 1000).round.asInteger }.join(",") ++ "\n");
 		};
 		file.close;
+		^this.prReplace(path, bytes)
+	}
+
+	// the second header line: how many samples follow, so a file cut on a line
+	// boundary is told from a whole one (files written before it have none)
+	*prCountLine { |n| ^"# samples: %\n".format(n) }
+
+	// path.tmp over path, once it reads back whole: as many bytes as were
+	// written, the last one a newline
+	*prReplace { |path, bytes| ^this.prPlace(path ++ ".tmp", path, bytes) }
+
+	// a file of bytes bytes ending in a newline: its size and its last byte,
+	// nothing read line by line (a save runs every few seconds on files of MBs)
+	*prWritten { |path, bytes|
+		var file, last;
+		if (File.exists(path).not or: { File.fileSize(path) != bytes } or: { bytes < 1 }) { ^false };
+		file = File(path, "rb");
+		if (file.isOpen.not) { ^false };
+		file.seek(-1, 2);
+		last = file.getInt8;
+		file.close;
+		^last == 10
+	}
+
+	// tmp over path, never losing the only whole copy: path is deleted only
+	// once tmp reads back whole, tmp only once path does (File.copy cannot
+	// write over a file)
+	*prPlace { |tmp, path, bytes|
+		if (this.prWritten(tmp, bytes).not) {
+			"SDGSampleTags: % came out short - % left as it was".format(tmp, path).warn;
+			^nil
+		};
+		try {
+			if (File.exists(path)) { File.delete(path) };
+			File.copy(tmp, path);
+		} {
+			"SDGSampleTags: cannot replace % - the new one is in %".format(path, tmp).warn;
+			^nil
+		};
+		if (this.prWritten(path, bytes).not) {
+			"SDGSampleTags: % came out short - the whole one is in %".format(path, tmp).warn;
+			^nil
+		};
+		File.delete(tmp);
 		^path
+	}
+
+	// from (checked by the caller) copied to to, through to.tmp
+	*prCopy { |from, to|
+		var tmp = to ++ ".tmp", bytes = File.fileSize(from);
+		try {
+			if (File.exists(tmp)) { File.delete(tmp) };
+			File.copy(from, tmp);
+		} {
+			"SDGSampleTags: cannot copy % to %".format(from, tmp).warn;
+			^nil
+		};
+		^this.prPlace(tmp, to, bytes)
+	}
+
+	// the number of samples in a file that reads whole (a header line first,
+	// the last line ended, every line with minFields fields, as many as its
+	// "# samples:" line says when it has one - must have one when counted),
+	// else nil. Reads every line: for load, once, never for a save
+	*prCheckFile { |path, minFields = 0, counted = false|
+		var text, lines, data, said, tag = "# samples: ";
+		if (File.exists(path).not) { ^nil };
+		text = File.readAllString(path) ? "";
+		if (text.isEmpty or: { text[0] != $# } or: { text.last != $\n }) { ^nil };
+		lines = text.split($\n);
+		lines.do { |l| if (said.isNil and: { l.beginsWith(tag) }) { said = l.copyToEnd(tag.size).asInteger } };
+		data = lines.select { |l| l.notEmpty and: { l[0] != $# } };
+		if (data.any { |l| l.split($\t).size < minFields }) { ^nil };
+		if (said.notNil and: { data.size != said }) { ^nil };
+		if (counted and: { said.isNil }) { ^nil };
+		^data.size
+	}
+
+	// a replace cut short: path.tmp, if it reads whole, is taken when path is
+	// missing or damaged, or reads whole too with fewer samples
+	*prRecover { |path, minFields|
+		var tmp = path ++ ".tmp", nFile, nTmp;
+		if (File.exists(tmp).not) { ^this };
+		nTmp = this.prCheckFile(tmp, minFields);
+		if (nTmp.isNil) { ^this };
+		nFile = this.prCheckFile(path, minFields);
+		if (nFile.notNil) {
+			if (File.readAllString(path) == File.readAllString(tmp)) { File.delete(tmp); ^this };
+			// a .tmp with no count could be cut on a line boundary: never taken over a whole file
+			if (nTmp <= nFile or: { this.prCheckFile(tmp, minFields, true).isNil }) {
+				"SDGSampleTags: % and % both read whole and differ - keeping %, % samples against %"
+				.format(path, tmp, path, nFile, nTmp).warn;
+				^this
+			};
+			// the file it replaces is kept too
+			if (SDGSettings.keepAside(path).isNil) {
+				"SDGSampleTags: % has fewer samples than % but no copy of it could be made - left as it was".format(path, tmp).warn;
+				^this
+			};
+			"SDGSampleTags: % and % both read whole and differ - taking %, % samples against %, the old one kept aside"
+			.format(path, tmp, tmp, nTmp, nFile).warn;
+		} {
+			if (File.exists(path)) {
+				if (SDGSettings.keepAside(path).isNil) {
+					"SDGSampleTags: % is damaged and no copy of it could be made - % left beside it".format(path, tmp).warn;
+					^this
+				};
+			};
+			"SDGSampleTags: % taken from %, a replace cut short".format(path, tmp).warn;
+		};
+		this.prPlace(tmp, path, File.fileSize(tmp));
 	}
 
 	*prField { |v|
@@ -627,20 +801,21 @@ SDGSampleTags {
 
 	// path, added tags, removed tags, bpm, beat offset, key, first seen - tab-separated
 	*writeManual { |path, man|
-		var file;
-		this.prEnsureFolder;
-		if (File.exists(path)) { File.delete(path ++ ".bak"); File.copy(path, path ++ ".bak") };
-		file = File(path, "w");
-		if (file.isOpen.not) { "SDGSampleTags: cannot write %".format(path).warn; ^nil };
-		file.write("# superdirt-gui tags set by hand: path, added, taken away, bpm, beat offset, key, first seen\n");
+		var file, tmp = path ++ ".tmp", bytes = 0, put;
+		this.prEnsureFolder(path.dirname);
+		file = File(tmp, "w");
+		if (file.isOpen.not) { "SDGSampleTags: cannot write %".format(tmp).warn; ^nil };
+		put = { |str| file.write(str); bytes = bytes + str.size };
+		put.("# superdirt-gui tags set by hand: path, added, taken away, bpm, beat offset, key, first seen\n");
+		put.(this.prCountLine(man.size));
 		man.keys.asArray.sort.do { |p|
 			var m = man[p];
-			file.write([p, (m[\add] ? []).join(","), (m[\remove] ? []).join(","),
+			put.([p, (m[\add] ? []).join(","), (m[\remove] ? []).join(","),
 				this.prField(m[\bpm]), this.prField(m[\offset]), this.prField(m[\key]), this.prField(m[\firstSeen])
 			].join("\t") ++ "\n");
 		};
 		file.close;
-		^path
+		^this.prReplace(path, bytes)
 	}
 
 	*readManual { |path|
@@ -663,5 +838,5 @@ SDGSampleTags {
 		^out
 	}
 
-	*prEnsureFolder { if (File.exists(this.folder).not) { File.mkdir(this.folder) } }
+	*prEnsureFolder { |dir| dir = dir ? this.folder; if (File.exists(dir).not) { File.mkdir(dir) } }
 }
