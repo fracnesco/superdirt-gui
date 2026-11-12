@@ -151,6 +151,7 @@ SuperDirtGUI {
 	var midi;				// the SDGMidi, made when first asked for
 	var sleep;				// the SDGSleep: when orbits sleep, started once the orbits exist
 	var <fxControl;			// the SDGFxControl: inserts played from Tidal, and the lfos' clock
+	var <nodeInfo;			// the SDGNodeInfo: what our nodes are, for ServerPanel's node tree
 	var pickers;			// DirtOrbit -> [our diversion, the one it replaced]
 	var warnedPicker = false;
 
@@ -181,6 +182,7 @@ SuperDirtGUI {
 		this.prLoadOwnSamples;
 		pickers = IdentityDictionary.new;
 		fxControl = SDGFxControl(this);
+		nodeInfo = SDGNodeInfo(this);
 		CmdPeriod.add(this);
 		this.prWhenOrbitsExist { this.prInstallTagPicker; this.prWatchTree; this.sleep.start };
 	}
@@ -1178,6 +1180,23 @@ SuperDirtGUI {
 				this.orderInserts(orbit);
 			}
 		}
+	}
+
+	// ----- the node tree (ServerPanel's SPTree, looked up by name)
+
+	// whether ServerPanel is installed, so showNode can open its tree
+	canShowNodes { ^SDGNodeInfo.treeClass.notNil }
+
+	// ServerPanel's node tree on a node of ours, its inspector saying what it
+	// is. nodeID an Integer, or a Node; nil opens the tree on SuperDirt's group.
+	showNode { |nodeID|
+		var cls = SDGNodeInfo.treeClass;
+		if (cls.isNil) {
+			"SuperDirtGUI: the node tree is ServerPanel's - Quarks.install(\"https://github.com/fracnesco/sc-server-panel.git\")".warn;
+			^nil
+		};
+		nodeID = (nodeID ? dirt.group).tryPerform(\nodeID) ? (nodeID ? dirt.group);
+		{ cls.new(dirt.server).inspect(nodeID.asInteger) }.defer;
 	}
 
 	// every insert there is: the orbits', their tracks', the returns' and the master's
@@ -2318,6 +2337,8 @@ SuperDirtGUI {
 		sleep !? (_.free);
 		sleep = nil;
 		fxControl !? (_.free);
+		nodeInfo !? (_.free);
+		nodeInfo = nil;
 		fxControl = nil;
 		dirtWarnedOutOfOrbit !? { |w| dirt.warnOutOfOrbit = w; dirtWarnedOutOfOrbit = nil };
 		silentBus !? { silentBus.free; silentBus = nil };

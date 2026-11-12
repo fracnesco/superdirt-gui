@@ -52,7 +52,7 @@ SDGSleep {
 	classvar <>period = 4.1;		// between planned wakes: just past the 4 s a wake holds
 
 	var <sdg, <enabled = true, <seconds;
-	var lastSound, lastWake, watchers, responder, ticker, running = false;
+	var lastSound, lastWake, <watchers, responder, ticker, running = false;
 
 	*new { |sdg| ^super.newCopyArgs(sdg).init }
 
