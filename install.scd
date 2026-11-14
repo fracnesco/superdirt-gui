@@ -1,7 +1,9 @@
 // Install every optional quark SuperDirtGUI can use, in one go.
-// Evaluate the first block, wait for the post window to say "done", then
+// Evaluate the first block, wait for the post window to say what it did, then
 // recompile the class library (Language -> Recompile Class Library,
-// ctrl/cmd + shift + L). The second block checks what you have.
+// ctrl/cmd + shift + L). The second block checks what you have. A quark
+// whose classes are already there (installed, or linked into Extensions
+// from a clone) is left alone, so running it twice is safe.
 //
 // Nothing here is required: without a quark its menu entry is greyed out or
 // its insert kind is not listed, and the rest works the same
@@ -30,52 +32,61 @@
 // docs/requirements.md, "Plugins".
 
 (
+// [where it comes from, a class it defines]: a quark whose class is already
+// compiled - installed before, or linked into Extensions by its install.scd -
+// is skipped, since a second copy would stop the class library compiling
 var quarks = [
-	"https://github.com/fracnesco/superdirt-gui.git",                 // SuperDirtGUI
-	"https://github.com/fracnesco/sc-sample-editor.git",              // SampleEditor
-	"https://github.com/fracnesco/sc-bus-manager.git",                // BusManager
-	"https://github.com/fracnesco/sc-recorder.git",                   // BusRecorder
-	"https://github.com/fracnesco/sc-digit-drag.git",                 // DigitDrag
-	"https://github.com/fracnesco/sc-server-panel.git",               // ServerPanel
-	"https://github.com/fracnesco/sc-eq.git",                         // ParaEQ
-	"https://github.com/fracnesco/sc-compressor.git",                 // Compressor
-	"https://github.com/fracnesco/supercollider-insight-meter.git",   // Insight
-	"https://github.com/fracnesco/sc-fx-kit.git",                     // FxKit
-	"https://github.com/fracnesco/sc-growl.git",
-	"https://github.com/fracnesco/sc-tunnel.git",
-	"https://github.com/fracnesco/sc-smear.git",
-	"https://github.com/fracnesco/sc-cloud.git",
-	"https://github.com/fracnesco/sc-stammer.git",
-	"https://github.com/fracnesco/sc-sympathy.git",
-	"https://github.com/fracnesco/sc-spiral.git",
-	"https://github.com/fracnesco/sc-reverbs.git",                     // Hall, Plate, Coil, Shimmer
-	"https://github.com/fracnesco/sc-imager.git",                      // Imager
-	"Modality-toolkit"                                                // MIDI controllers
+	["https://github.com/fracnesco/superdirt-gui.git", \SuperDirtGUI],
+	["https://github.com/fracnesco/sc-sample-editor.git", \SampleEditor],
+	["https://github.com/fracnesco/sc-bus-manager.git", \BusManager],
+	["https://github.com/fracnesco/sc-recorder.git", \BusRecorder],
+	["https://github.com/fracnesco/sc-digit-drag.git", \DigitDrag],
+	["https://github.com/fracnesco/sc-server-panel.git", \ServerPanel],
+	["https://github.com/fracnesco/sc-eq.git", \ParaEQ],
+	["https://github.com/fracnesco/sc-compressor.git", \Compressor],
+	["https://github.com/fracnesco/supercollider-insight-meter.git", \Insight],
+	["https://github.com/fracnesco/sc-fx-kit.git", \FxParamUnit],
+	["https://github.com/fracnesco/sc-growl.git", \Growl],
+	["https://github.com/fracnesco/sc-tunnel.git", \Tunnel],
+	["https://github.com/fracnesco/sc-smear.git", \Smear],
+	["https://github.com/fracnesco/sc-cloud.git", \Cloud],
+	["https://github.com/fracnesco/sc-stammer.git", \Stammer],
+	["https://github.com/fracnesco/sc-sympathy.git", \Sympathy],
+	["https://github.com/fracnesco/sc-spiral.git", \Spiral],
+	["https://github.com/fracnesco/sc-reverbs.git", \Hall],		// Hall, Plate, Coil, Shimmer
+	["https://github.com/fracnesco/sc-imager.git", \Imager],
+	["Modality-toolkit", \MKtl]									// MIDI controllers
 ];
-var failed = [];
+var failed = [], skipped = [], added = [];
 
-if (\SuperDirtGUI.asClass.isNil) {
-	"SuperDirtGUI itself is not installed yet. First:"
-	"\n  Quarks.install(\"https://github.com/fracnesco/superdirt-gui.git\"); thisProcess.recompile;".warn;
-};
-
-quarks.do { |q|
-	("installing " ++ q).postln;
-	try { Quarks.install(q) } { |err|
-		failed = failed.add(q);
-		("  failed: " ++ err.errorString).warn;
+quarks.do { |entry|
+	var q = entry[0], name = q.basename.replace(".git", "");
+	if (entry[1].asClass.notNil) {
+		skipped = skipped.add(name);
+	} {
+		("installing " ++ q).postln;
+		try { Quarks.install(q) } { |err| ("  " ++ err.errorString).warn };
+		// Quarks.install posts a failure and carries on, so ask what is there now
+		if (Quarks.isInstalled(name)) { added = added.add(name) } { failed = failed.add(q) };
 	};
 };
 
 "".postln;
-if (failed.isEmpty) {
-	"done: every quark installed.".postln;
-} {
-	("done, but % could not be installed:\n  %"
-		.format(failed.size, failed.join("\n  "))).warn;
+if (skipped.notEmpty) {
+	("already there, left alone: " ++ skipped.join(", ")).postln;
+};
+if (added.notEmpty) {
+	("installed: " ++ added.join(", ")).postln;
+};
+if (failed.notEmpty) {
+	("% could not be installed:\n  %".format(failed.size, failed.join("\n  "))).warn;
 	"  Check that git is installed and the machine is online, then evaluate again.".postln;
 };
-"Now recompile the class library: ctrl/cmd + shift + L, then run the block below.".postln;
+if (added.notEmpty) {
+	"Now recompile the class library: ctrl/cmd + shift + L, then run the block below.".postln;
+} {
+	if (failed.isEmpty) { "Nothing to install: every quark is there.".postln };
+};
 )
 
 
