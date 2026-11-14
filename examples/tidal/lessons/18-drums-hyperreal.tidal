@@ -13,7 +13,6 @@
 -- with the classic hats and claps (file 16) cut short and crushed. sdgslam is
 -- louder than its peak suggests: it is limited inside, like a mastered hit.
 
-$ = ()
 
 
 setcps (128/60/4)

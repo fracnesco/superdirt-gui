@@ -27,17 +27,17 @@ let sdgdecay = pF "sdgdecay"
 
 
 
-d1 => orbit 0
-d2 => orbit 1
-d3 => orbit 2
-d4 => orbit 3
-d5 => orbit 4
-d6 => orbit 5
-d7 => orbit 6
-d8 => orbit 7
-d9 => orbit 0
-d10 => orbit 1
-d11 => orbit 2
+-- d1 => orbit 0
+-- d2 => orbit 1
+-- d3 => orbit 2
+-- d4 => orbit 3
+-- d5 => orbit 4
+-- d6 => orbit 5
+-- d7 => orbit 6
+-- d8 => orbit 7
+-- d9 => orbit 0
+-- d10 => orbit 1
+-- d11 => orbit 2
 
 
 d2 $ trigger $ sound "bd(3,8)"

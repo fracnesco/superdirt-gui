@@ -27,8 +27,7 @@ let sdgcut = pF "sdgcut"
     sdgindex = pF "sdgindex"
 
 
-let chords = "<a'min9 c'maj9 g'maj9 e'min9>"
-in
+let chords = "<a'min9 c'maj9 g'maj9 e'min9>" :: Pattern Note
 
 do
   -- one chord, sixteen times a bar, short. Nothing under it. A filter that each
