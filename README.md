@@ -714,6 +714,7 @@ mouse wheel where it says two fingers.
 | [classes/SDGInsert.sc](classes/SDGInsert.sc) | an insert on an orbit - an eq, a compressor, an insight or a VST plugin - and the target its ParaEQ or Compressor drives |
 | [classes/SDGHintBar.sc](classes/SDGHintBar.sc) | the strip along the bottom of both windows that says what the pointer is over |
 | [classes/SDGNodeInfo.sc](classes/SDGNodeInfo.sc) | tells ServerPanel's node tree what the mixer's synths and busses are |
+| [classes/SDGExpression.sc](classes/SDGExpression.sc) | how a note is played: `vel`, `acc`, `art`, `expr` and the conductor, turned into each sound's level, length and colour ([docs/expression.md](docs/expression.md)) |
 | [synths/example-synth.scd](synths/example-synth.scd) | template for a Tidal synth, `sdgsine` |
 | [synths/sdgacid.scd](synths/sdgacid.scd) | a 303-like voice with a filter envelope, accent and slide, `sdgacid` |
 | [synths/sdgsupersaw.scd](synths/sdgsupersaw.scd) | seven detuned saws, wide, for chords and stabs, `sdgsupersaw` |
