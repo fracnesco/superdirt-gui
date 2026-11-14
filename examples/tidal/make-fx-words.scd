@@ -59,11 +59,15 @@ block = ([begin, "-- (made by examples/tidal/make-fx-words.scd from the effects'
 	++ lines ++ [":}", end]).join("\n");
 
 write = { |path|
-	var text = File.readAllString(path), a = text.find(begin), b = text.find(end);
+	var text = File.readAllString(path), a = text.find(begin), b = text.find(end), head;
 	if(a.isNil or: { b.isNil }) {
 		problems = problems.add("% has no BEGIN/END lines for the words".format(path.basename));
 	} {
-		text = text.keep(a) ++ block ++ text.drop(b + end.size);
+		// a blank line before the block: Pulsar boots a file whose path has a
+		// space paragraph by paragraph, and two :{ :} in one paragraph break it
+		head = text.keep(a);
+		if(head.endsWith("\n\n").not) { head = head ++ "\n" };
+		text = head ++ block ++ text.drop(b + end.size);
 		File.use(path, "w", { |f| f.write(text) });
 		"wrote % words into %".format(lines.size, path.basename).postln;
 	}

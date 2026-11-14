@@ -318,6 +318,7 @@ let -- synths (s "sdgacid", s "sdgpad" ...)
 let fx :: String -> ControlPattern -> ControlPattern
     fx name = fmap (GHC.Exts.fromList . map (\(k, v) -> (name ++ "_" ++ k, v)) . GHC.Exts.toList)
 :}
+
 -- BEGIN insert effect words
 -- (made by examples/tidal/make-fx-words.scd from the effects' tables: do not edit by hand)
 :{
