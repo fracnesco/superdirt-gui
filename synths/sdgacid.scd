@@ -11,6 +11,14 @@
 //   sdgglide   0.01 to 1 s          how long that glide takes
 //   sdgwave    0 to 1               0 a saw, 1 a square
 //
+// expression:
+//   vel   sdgenv    -0.25..+0.15
+//   acc   sdgaccent 0..+0.9
+//   art   sdgdecay  x0.4..x2
+//   expr  sdgcut    x0.4..x3
+//   expr  sdgq      -0.25..+0.25
+//   expr  sdgenv    -0.2..+0.2
+//
 // presets, by n: 0 303, 1 squelch, 2 square, 3 deep rubber, 4 plucky, 5 screamer,
 // 6 open, 7 muted, 8 long decay, 9 slow glide. a pattern's n picks one of them and note
 // plays the pitch: s "sdgacid:1" # note "0 7".

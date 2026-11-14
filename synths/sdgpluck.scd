@@ -6,6 +6,14 @@
 //   sdgdamp    0 to 1       how fast the highs die, 0 bright to 1 dull
 //   sdgbright  0 to 1       how sharp the pluck is, 0 soft to 1 hard
 //
+// expression:
+//   vel   sdgbright -0.35..+0.2
+//   vel   sdgdamp   +0.25..-0.1
+//   acc   sdgbright -0.2..+0.2
+//   art   sdgdecay  x0.25..x2
+//   expr  sdgdamp   +0.35..-0.25
+//   expr  sdgbright -0.2..+0.25
+//
 // presets, by n: 0 guitar, 1 harp, 2 kalimba, 3 muted, 4 steel, 5 nylon, 6 koto,
 // 7 pizzicato, 8 bass, 9 ringing. a pattern's n picks one of them and note plays the
 // pitch: s "sdgpluck:1" # note "0 7".

@@ -12,6 +12,15 @@
 //   sdgcolor   0 to 1             0 the 808's sine, 1 the 909's rounded triangle
 //   sdgdrive   0 to 1             saturation, 1 nearly a square
 //
+// expression:
+//   vel   sdgclick  -0.2..+0.15
+//   vel   sdgtone   -0.2..+0.1
+//   vel   sdgpunch  x0.5..x1.2
+//   acc   sdgdrive  -0.05..+0.15
+//   art   sdgdecay  x0.35..x1.6
+//   expr  sdgtone   -0.25..+0.3
+//   expr  sdgdrive  -0.1..+0.4
+//
 // presets, by n: 0 808 long boom, 1 909, 2 606 tight, 3 hard techno, 4 deep sub, 5 linn,
 // 6 gabber, 7 lofi soft, 8 trap 808, 9 minimal click. note tunes it in semitones from its
 // own pitch; legato or sustain shorten it, like a choke.

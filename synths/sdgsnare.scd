@@ -12,6 +12,16 @@
 //   sdgcolor   0 to 1             0 the 808, 1 the 909
 //   sdgdrive   0 to 1             saturation of the shells
 //
+// expression:
+//   vel   sdgtone   -0.2..+0.1
+//   vel   sdgsnap   -0.15..+0.1
+//   vel   sdgpunch  x0.5..x1.3
+//   acc   sdgsnap   -0.2..+0.15
+//   art   sdgdecay  x0.4..x1.8
+//   art   sdgnoise  x0.35..x2
+//   expr  sdgtone   -0.25..+0.3
+//   expr  sdgdrive  -0.1..+0.4
+//
 // presets, by n: 0 808, 1 909, 2 tight, 3 piccolo, 4 fat, 5 rimshot crack, 6 brush,
 // 7 trap, 8 lofi dusty, 9 gated 80s. note tunes the shells and, half as far, the noise;
 // legato or sustain shorten it, like a choke.

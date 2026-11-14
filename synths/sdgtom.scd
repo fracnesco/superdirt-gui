@@ -12,6 +12,14 @@
 //   sdgtone    0 to 1             dark to bright: the stick, the noise and the 909 body
 //   sdgcolor   0 to 1             0 the 808's sine, 1 the 909's rounded triangle
 //
+// expression:
+//   vel   sdgtone   -0.2..+0.1
+//   vel   sdgclick  -0.15..+0.15
+//   vel   sdgpunch  x0.5..x1.3
+//   art   sdgdecay  x0.35..x1.6
+//   expr  sdgtone   -0.25..+0.3
+//   expr  sdgsnap   -0.1..+0.25
+//
 // presets, by n: 0 low tom, 1 mid tom, 2 high tom, 3 conga, 4 bongo, 5 808 deep,
 // 6 909 low, 7 909 high, 8 syndrum, 9 floor tom. note tunes it in semitones from its
 // own pitch, so one preset plays a whole set of toms.

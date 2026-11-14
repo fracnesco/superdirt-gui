@@ -10,6 +10,14 @@
 //   sdgclick   0 to 1       a sharp tick on top of the first 10 ms; 0 a soft "chick"
 //   sdgbits    0 to 1       the 909's sampled grit: fewer bits and a lower rate, 0 clean
 //
+// expression:
+//   vel   sdgtone   -0.25..+0.1
+//   vel   sdgclick  -0.4..+0.3
+//   acc   sdgclick  -0.3..+0.3
+//   art   sdgdecay  x0.4..x3
+//   expr  sdgtone   -0.3..+0.2
+//   expr  sdgbits   0..+0.4
+//
 // presets, by n: 0 808 closed, 1 pedal, 2 808 open, 3 909 closed, 4 909 open,
 // 5 606 closed, 6 606 open, 7 shaker, 8 crushed, 9 dark open. note shifts the squares
 // and half as much the filters. put closed and open in one cut group and a closed hat

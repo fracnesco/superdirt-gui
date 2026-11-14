@@ -12,6 +12,14 @@
 //   sdgtone    0 to 1          dark to bright: air above the band
 //   sdgspread  0 to 1          stereo width: each hand somewhere else
 //
+// expression:
+//   vel   sdgtone   -0.2..+0.1
+//   vel   sdgcount  x0.5..x1.25
+//   art   sdgtail   x0.3..x1.8
+//   art   sdgdecay  x0.5..x1.6
+//   expr  sdgtone   -0.25..+0.3
+//   expr  sdgspread -0.2..+0.4
+//
 // presets, by n: 0 808, 1 909, 2 tight, 3 big room, 4 snap, 5 trap, 6 real hands, 7 crowd,
 // 8 lofi, 9 micro. note moves the band in semitones; legato or sustain shorten it, like a
 // choke. every clap is a little different.

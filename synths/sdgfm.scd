@@ -7,6 +7,12 @@
 //   sdgdecay   0.01 to 4 s   how fast the brightness dies
 //   sdgdetune  0 to 1        two carriers apart for a chorus, one each ear
 //
+// expression:
+//   vel   sdgindex  x0.4..x1.3
+//   acc   sdgindex  x0.8..x1.3
+//   art   sdgdecay  x0.35..x2
+//   expr  sdgindex  x0.4..x2.2
+//
 // presets, by n: 0 e-piano, 1 bell, 2 metal, 3 dx bass, 4 marimba, 5 tubular, 6 soft
 // flute, 7 harsh lead, 8 clav, 9 chorus keys. a pattern's n picks one of them and note
 // plays the pitch: s "sdgfm:1" # note "0 7".
