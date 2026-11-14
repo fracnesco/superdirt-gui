@@ -3,9 +3,9 @@
 -- with, undo, fresh, briefly, clone, exchange, live, shadow, allBut, onlyOn,
 -- and running and tagged, which the scenes' sceneIn uses too.
 --
--- ../boot.hs loads this file when Tidal starts, after the words, so
--- these are there like d1 or hush. With a boot file of your own, load it
--- from yours (after the line that starts Tidal):
+-- ../BootTidal.hs loads this file when Tidal starts, with every file of this
+-- folder in name order, so these are there like d1 or hush. With a boot file
+-- of your own, load it from yours (after the line that starts Tidal):
 --
 --   :script "/path/to/superdirt-gui/examples/tidal/functions/running.hs"
 --

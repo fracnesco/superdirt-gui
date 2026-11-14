@@ -23,7 +23,7 @@
 
 -- Every word SuperDirtGUI adds is a Tidal parameter. You can always write
 -- it out - pF "sdgcomb" 0.4 - or evaluate this block once and write
--- sdgcomb 0.4. With ../boot.hs as your Boot Tidal Path every word
+-- sdgcomb 0.4. With ../BootTidal.hs as your Boot Tidal Path every word
 -- SuperDirtGUI has is declared already, and this block changes nothing.
 let sdgshape = pF "sdgshape"
     sdgcomb = pF "sdgcomb"

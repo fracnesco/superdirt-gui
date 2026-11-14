@@ -1,8 +1,8 @@
--- boot-touchdesigner.hs - boot.hs, sending to TouchDesigner as well
+-- boot-touchdesigner.hs - BootTidal.hs, sending to TouchDesigner as well
 --
--- Use it instead of ../boot.hs as your Boot Tidal Path (Pulsar: Settings >
+-- Use it instead of ../BootTidal.hs as your Boot Tidal Path (Pulsar: Settings >
 -- Packages > tidalcycles; VS Code: the tidalcycles extension). Everything
--- in ../boot.hs is here too - d1 .. d16, every SuperDirtGUI word, the
+-- in ../BootTidal.hs is here too - d1 .. d16, every SuperDirtGUI word, the
 -- functions - and one word more: td.
 --
 -- Two targets:
@@ -33,8 +33,14 @@
 -- In TouchDesigner: an OSC In DAT on port 10000 (tdPort). The tidal file
 -- next to this one has the callback that reads the pairs.
 --
--- This is ../boot.hs with section 1 changed and td added to section 3:
--- a change to one of them belongs in the other too.
+-- This is ../BootTidal.hs with section 1 changed and td added after it: a
+-- change to one of them belongs in the other too. It loads the same
+-- functions/ (and functions/local/), so it has every word and function.
+
+-- directory lists functions/; a GHC package, hidden until asked for, and asked
+-- for before anything is bound (it would unload what is)
+
+:set -package directory
 
 :set -XOverloadedStrings
 :set prompt ""
@@ -60,6 +66,11 @@ let dirtLatency = 0.05 :: Double
 :}
 
 tidal <- startStream (defaultConfig {cVerbose = True, cFrameTimespan = 1/20}) [(superdirtTarget {oLatency = dirtLatency, oAddress = "127.0.0.1", oPort = 57120}, [superdirtShape]), (tdTarget, [tdShape])]
+
+:{
+let -- TouchDesigner: the address an event goes to, /tidal/<td>
+    td = pS "td"
+:}
 
 default (Pattern String, Integer, Double)
 
@@ -133,349 +144,16 @@ let getState = streamGet tidal
     setB = streamSetB tidal
 :}
 
--- 3. the words of SuperDirtGUI ----------------------------------------------
---
--- Numbers are pF, names pS. A word is only heard by the files that have it:
--- docs/library.md lists which synth, player or effect reads each one, with
--- its range.
-
-:{
-let -- synths (s "sdgacid", s "sdgpad" ...)
-    sdgshape = pF "sdgshape"
-    sdgcut = pF "sdgcut"
-    sdgq = pF "sdgq"
-    sdgenv = pF "sdgenv"
-    sdgdecay = pF "sdgdecay"
-    sdgaccent = pF "sdgaccent"
-    sdgslide = pF "sdgslide"
-    sdgglide = pF "sdgglide"
-    sdgwave = pF "sdgwave"
-    sdgvowel = pF "sdgvowel"
-    sdgbreath = pF "sdgbreath"
-    sdgdetune = pF "sdgdetune"
-    sdgvib = pF "sdgvib"
-    sdgvibdelay = pF "sdgvibdelay"
-    sdgrate = pF "sdgrate"
-    sdgatk = pF "sdgatk"
-    sdgrel = pF "sdgrel"
-    sdgratio = pF "sdgratio"
-    sdgindex = pF "sdgindex"
-    sdgsquare = pF "sdgsquare"
-    sdgdrive = pF "sdgdrive"
-    sdgmove = pF "sdgmove"
-    sdgdamp = pF "sdgdamp"
-    sdgbright = pF "sdgbright"
-    sdgsub = pF "sdgsub"
-    sdgchorus = pF "sdgchorus"
-    sdgmix = pF "sdgmix"
-    sdgwidth = pF "sdgwidth"
-    sdgsync = pF "sdgsync"
-    sdgsweep = pF "sdgsweep"
-    -- drum voices (s "sdgkick:1", s "sdghat" ...): the shared words, docs/drums.md
-    sdgfreq = pF "sdgfreq"
-    sdgpunch = pF "sdgpunch"
-    sdgbend = pF "sdgbend"
-    sdgclick = pF "sdgclick"
-    sdgtone = pF "sdgtone"
-    sdgsnap = pF "sdgsnap"
-    sdgnoise = pF "sdgnoise"
-    sdgmetal = pF "sdgmetal"
-    sdgfb = pF "sdgfb"
-    sdgbits = pF "sdgbits"
-    sdgwavefold = pF "sdgwavefold"
-    sdgcount = pF "sdgcount"
-    sdgcurve = pF "sdgcurve"
-    sdgspread = pF "sdgspread"
-    sdgtail = pF "sdgtail"
-    sdgcolor = pF "sdgcolor"
-    -- drum voices: the words of one voice each
-    sdgbloom = pF "sdgbloom"
-    sdgrise = pF "sdgrise"
-    sdgwobble = pF "sdgwobble"
-    sdgslip = pF "sdgslip"
-    sdglen = pF "sdglen"
-    sdgwalk = pF "sdgwalk"
-    -- modules: an effect on each event that asks for it
-    sdgcomb = pF "sdgcomb"
-    sdgres = pF "sdgres"
-    -- drum effects (modules too, docs/drum-fx.md)
-    sdgtrans = pF "sdgtrans"
-    sdgtransbody = pF "sdgtransbody"
-    sdgboom = pF "sdgboom"
-    sdgboomfreq = pF "sdgboomfreq"
-    sdgboomdecay = pF "sdgboomdecay"
-    sdgbody = pF "sdgbody"
-    sdgbodyfreq = pF "sdgbodyfreq"
-    sdgbodytype = pF "sdgbodytype"
-    sdgbodydecay = pF "sdgbodydecay"
-    sdglatex = pF "sdglatex"
-    sdglatexfreq = pF "sdglatexfreq"
-    sdglatextime = pF "sdglatextime"
-    sdgchrome = pF "sdgchrome"
-    sdgchromefreq = pF "sdgchromefreq"
-    sdgchromefb = pF "sdgchromefb"
-    sdgroll = pF "sdgroll"
-    sdgrolltime = pF "sdgrolltime"
-    sdgrollcurve = pF "sdgrollcurve"
-    sdgrollpitch = pF "sdgrollpitch"
-    sdggated = pF "sdggated"
-    sdggatedtime = pF "sdggatedtime"
-    sdgdive = pF "sdgdive"
-    sdgdivetime = pF "sdgdivetime"
-    -- sample players: the switch picks the player (or # player "sdgwarp")
-    player = pS "player"
-    sdgwarp = pF "sdgwarp"
-    sdgpitch = pF "sdgpitch"
-    sdgcloud = pF "sdgcloud"
-    sdggrain = pF "sdggrain"
-    sdgscatter = pF "sdgscatter"
-    sdgrev = pF "sdgrev"
-    sdgcross = pS "sdgcross"
-    sdgcrush = pF "sdgcrush"
-    sdgfold = pF "sdgfold"
-    sdgfreeze = pF "sdgfreeze"
-    sdghold = pF "sdghold"
-    sdglayer = pF "sdglayer"
-    sdgonset = pF "sdgonset"
-    sdgscan = pF "sdgscan"
-    sdgstep = pF "sdgstep"
-    sdgscratch = pF "sdgscratch"
-    sdgdepth = pF "sdgdepth"
-    sdgself = pF "sdgself"
-    sdgsmear = pF "sdgsmear"
-    -- global effects: sdgspace is in every orbit; the others only once added
-    -- to the orbit in the window (the effects tab's add menu)
-    sdgspace = pF "sdgspace"
-    sdgtime = pF "sdgtime"
-    sdgecho = pF "sdgecho"
-    sdgechotime = pF "sdgechotime"
-    sdgechofb = pF "sdgechofb"
-    sdgechoblur = pF "sdgechoblur"
-    sdgechodamp = pF "sdgechodamp"
-    sdgechomod = pF "sdgechomod"
-    sdghole = pF "sdghole"
-    sdgholetime = pF "sdgholetime"
-    sdgholesize = pF "sdgholesize"
-    sdgholedamp = pF "sdgholedamp"
-    sdgholediff = pF "sdgholediff"
-    sdgholefb = pF "sdgholefb"
-    sdgholemod = pF "sdgholemod"
-    sdgholerate = pF "sdgholerate"
-    sdgjverb = pF "sdgjverb"
-    sdgjverbtime = pF "sdgjverbtime"
-    sdgjverbsize = pF "sdgjverbsize"
-    sdgjverbdamp = pF "sdgjverbdamp"
-    sdgjverbearly = pF "sdgjverbearly"
-    sdgjverbmod = pF "sdgjverbmod"
-    sdgjverblow = pF "sdgjverblow"
-    sdgjverbhigh = pF "sdgjverbhigh"
-    sdgroom = pF "sdgroom"
-    sdgroomtime = pF "sdgroomtime"
-    sdgroomsize = pF "sdgroomsize"
-    sdgroomdamp = pF "sdgroomdamp"
-    sdgroomcut = pF "sdgroomcut"
-    sdgshimmer = pF "sdgshimmer"
-    sdgshimmertime = pF "sdgshimmertime"
-    sdgshimmerfb = pF "sdgshimmerfb"
-    sdgshimmerpitch = pF "sdgshimmerpitch"
-    sdgshimmerdamp = pF "sdgshimmerdamp"
-    -- global effects that need mi-UGens
-    sdgmiverb = pF "sdgmiverb"
-    sdgmiverbtime = pF "sdgmiverbtime"
-    sdgmiverbdamp = pF "sdgmiverbdamp"
-    sdgmiverbdiff = pF "sdgmiverbdiff"
-    sdgmiverbhp = pF "sdgmiverbhp"
-    sdgmiverbfreeze = pF "sdgmiverbfreeze"
-    sdgclouds = pF "sdgclouds"
-    sdgcloudspit = pF "sdgcloudspit"
-    sdgcloudspos = pF "sdgcloudspos"
-    sdgcloudssize = pF "sdgcloudssize"
-    sdgcloudsdens = pF "sdgcloudsdens"
-    sdgcloudstex = pF "sdgcloudstex"
-    sdgcloudsrvb = pF "sdgcloudsrvb"
-    sdgcloudsfb = pF "sdgcloudsfb"
-    sdgcloudsmode = pF "sdgcloudsmode"
-    sdgcloudsfreeze = pF "sdgcloudsfreeze"
-    sdgrings = pF "sdgrings"
-    sdgringspit = pF "sdgringspit"
-    sdgringsstruct = pF "sdgringsstruct"
-    sdgringsbright = pF "sdgringsbright"
-    sdgringsdamp = pF "sdgringsdamp"
-    sdgringspos = pF "sdgringspos"
-    sdgringsmodel = pF "sdgringsmodel"
-    sdgringspoly = pF "sdgringspoly"
-    sdgwarps = pF "sdgwarps"
-    sdgwarpsfreq = pF "sdgwarpsfreq"
-    sdgwarpsalgo = pF "sdgwarpsalgo"
-    sdgwarpstimb = pF "sdgwarpstimb"
-    sdgwarpsosc = pF "sdgwarpsosc"
-    sdgwarpsdrive = pF "sdgwarpsdrive"
-    -- picking samples by their tags (s "sdgany", or a bank): docs/sample-tags.md
-    sdgtag = pS "sdgtag"
-    sdgnot = pS "sdgnot"
-    sdgbpm = pF "sdgbpm"
-    sdgkey = pS "sdgkey"
-    -- helpers the examples use: a speed or sdgpitch from semitones, a
-    -- frequency from semitones above 110 Hz
-    semi p = fmap (\x -> 2 ** (x / 12)) p
-    hz p = fmap (\x -> 110 * 2 ** (x / 12)) p
-    -- your own files
-    playGrain = pF "playGrain"
-    -- TouchDesigner: the address an event goes to, /tidal/<td>
-    td = pS "td"
-:}
-
--- the insert effects, played from Tidal: right click an insert of the mixer,
--- "listen to tidal", and its tidal name is a sound that moves it
---   d9 $ s "growl*8" # drive1 (range 0 24 sine) # tone 2000 # n "<0 3>"
--- n picks a preset; a menu takes an item's name or its index ("3"). With a
--- sound, fx sends the words to an insert by its name:
---   d1 $ s "bd*4" # fx "growl" (mix "0 1" # tone 800)
-:{
-let fx :: String -> ControlPattern -> ControlPattern
-    fx name = fmap (GHC.Exts.fromList . map (\(k, v) -> (name ++ "_" ++ k, v)) . GHC.Exts.toList)
-:}
-
--- BEGIN insert effect words
--- (made by examples/tidal/make-fx-words.scd from the effects' tables: do not edit by hand)
-:{
-let backwards = pF "backwards"   -- Cloud, Stammer
-    bias1 = pF "bias1"   -- Growl
-    bias2 = pF "bias2"   -- Growl
-    bias3 = pF "bias3"   -- Growl
-    brick = pF "brick"   -- Smear
-    bright = pF "bright"   -- Sympathy
-    chance = pF "chance"   -- Stammer
-    chaos = pF "chaos"   -- Cloud
-    combRate = pF "combRate"   -- Smear
-    combWidth = pF "combWidth"   -- Smear
-    cross = pF "cross"   -- Tunnel
-    damp = pF "damp"   -- Cloud, Hall, Plate, Shimmer, Spiral
-    divL = pS "divL"   -- Tunnel
-    divR = pS "divR"   -- Tunnel
-    driftDepth = pF "driftDepth"   -- Spiral
-    driftRate = pF "driftRate"   -- Spiral
-    driftSync = pS "driftSync"   -- Spiral
-    drip = pF "drip"   -- Coil
-    drive = pF "drive"   -- Coil, Spiral
-    drive1 = pF "drive1"   -- Growl
-    drive2 = pF "drive2"   -- Growl
-    drive3 = pF "drive3"   -- Growl
-    early = pF "early"   -- Hall
-    fbTime = pF "fbTime"   -- Growl
-    fbTone = pF "fbTone"   -- Growl
-    feedback = pF "feedback"   -- Cloud, Growl, Shimmer, Spiral, Tunnel
-    filter1 = pS "filter1"   -- Growl
-    filter2 = pS "filter2"   -- Growl
-    filter3 = pS "filter3"   -- Growl
-    filterFreq = pF "filterFreq"   -- Stammer, Tunnel
-    filterOn = pF "filterOn"   -- Stammer
-    filterWidth = pF "filterWidth"   -- Stammer, Tunnel
-    freezeOn = pF "freezeOn"   -- Cloud, Smear
-    freq1 = pF "freq1"   -- Growl
-    freq2 = pF "freq2"   -- Growl
-    freq3 = pF "freq3"   -- Growl
-    grainSize = pF "grainSize"   -- Cloud
-    grains = pF "grains"   -- Cloud
-    grid = pS "grid"   -- Stammer
-    gridVary = pF "gridVary"   -- Stammer
-    haze = pF "haze"   -- Shimmer
-    hiCut = pF "hiCut"   -- Sympathy
-    holes = pF "holes"   -- Smear
-    inharm = pF "inharm"   -- Sympathy
-    input = pF "input"   -- Growl, Tunnel
-    interval = pF "interval"   -- Shimmer
-    jumble = pF "jumble"   -- Smear
-    level = pF "level"   -- Stammer
-    level1 = pF "level1"   -- Growl
-    level2 = pF "level2"   -- Growl
-    level3 = pF "level3"   -- Growl
-    lfo1Rate = pF "lfo1Rate"   -- Growl
-    lfo1Sync = pS "lfo1Sync"   -- Growl
-    lfo2Rate = pF "lfo2Rate"   -- Growl
-    lfo2Sync = pS "lfo2Sync"   -- Growl
-    lfoRate = pF "lfoRate"   -- Tunnel
-    lfoSync = pS "lfoSync"   -- Tunnel
-    loCut = pF "loCut"   -- Sympathy
-    lowCut = pF "lowCut"   -- Coil, Hall, Plate, Shimmer
-    mix = pF "mix"   -- Cloud, Coil, Growl, Hall, Imager, Plate, Shimmer, Smear, Spiral, Sympathy, Tunnel
-    modDepth = pF "modDepth"   -- Hall, Plate
-    modFilter = pF "modFilter"   -- Tunnel
-    modTime = pF "modTime"   -- Tunnel
-    mode1 = pS "mode1"   -- Imager
-    mode2 = pS "mode2"   -- Imager
-    mode3 = pS "mode3"   -- Imager
-    mode4 = pS "mode4"   -- Imager
-    noise = pF "noise"   -- Tunnel
-    note1 = pF "note1"   -- Sympathy
-    note2 = pF "note2"   -- Sympathy
-    note3 = pF "note3"   -- Sympathy
-    note4 = pF "note4"   -- Sympathy
-    note5 = pF "note5"   -- Sympathy
-    note6 = pF "note6"   -- Sympathy
-    pitch = pF "pitch"   -- Cloud
-    pitchFall = pF "pitchFall"   -- Stammer
-    pitchScatter = pF "pitchScatter"   -- Cloud
-    position = pF "position"   -- Cloud
-    preDelay = pF "preDelay"   -- Hall, Plate, Shimmer
-    recover = pF "recover"   -- Imager
-    res1 = pF "res1"   -- Growl
-    res2 = pF "res2"   -- Growl
-    res3 = pF "res3"   -- Growl
-    reverb = pF "reverb"   -- Tunnel
-    root = pF "root"   -- Sympathy
-    scatter = pF "scatter"   -- Cloud
-    scrambleRate = pF "scrambleRate"   -- Smear
-    shift = pF "shift"   -- Smear, Spiral
-    sides = pF "sides"   -- Spiral
-    sizeScatter = pF "sizeScatter"   -- Cloud
-    split1 = pF "split1"   -- Imager
-    split2 = pF "split2"   -- Imager
-    split3 = pF "split3"   -- Imager
-    squash = pF "squash"   -- Growl
-    stereo1 = pF "stereo1"   -- Imager
-    stereo2 = pF "stereo2"   -- Imager
-    stereo3 = pF "stereo3"   -- Imager
-    stereo4 = pF "stereo4"   -- Imager
-    teeth = pF "teeth"   -- Smear
-    tension = pF "tension"   -- Coil
-    time1 = pF "time1"   -- Imager
-    time2 = pF "time2"   -- Imager
-    time3 = pF "time3"   -- Imager
-    time4 = pF "time4"   -- Imager
-    timeL = pF "timeL"   -- Tunnel
-    timeR = pF "timeR"   -- Tunnel
-    tone = pF "tone"   -- Coil, Growl
-    type1 = pS "type1"   -- Growl
-    type2 = pS "type2"   -- Growl
-    type3 = pS "type3"   -- Growl
-    vibrato = pF "vibrato"   -- Sympathy
-    vibratoRate = pF "vibratoRate"   -- Sympathy
-    warp = pF "warp"   -- Smear
-    width = pF "width"   -- Cloud, Coil, Hall, Plate, Shimmer, Smear, Spiral, Tunnel
-    width1 = pF "width1"   -- Imager
-    width2 = pF "width2"   -- Imager
-    width3 = pF "width3"   -- Imager
-    width4 = pF "width4"   -- Imager
-    wobble = pF "wobble"   -- Tunnel
-:}
--- END insert effect words
-
--- 4. the functions -------------------------------------------------------------
-
--- One line per paragraph, here and below: with a space in this file's path
--- (Application Support, superdirt gui) Pulsar/Atom feed it paragraph by
--- paragraph inside :{ :}, where an import after an import, or a : command,
--- is an error.
+-- 3. the functions, and the words ---------------------------------------------
 
 import qualified System.Environment as SDGEnv
 
-import qualified System.IO as SDGIO
+import qualified System.Directory as SDGDir
 
-import qualified Control.Exception as SDGEx
+import qualified Data.List as SDGList
 
 :{
-let -- this folder (the one boot.hs is in), if the boot cannot find it:
+let -- this folder (the one BootTidal.hs is in), if the boot cannot find it:
     -- sdgFolderByHand = "/Users/me/Library/Application Support/SuperCollider/downloaded-quarks/superdirt-gui/examples/tidal"
     sdgFolderByHand = ""
     sdgCandidates :: IO [FilePath]
@@ -489,36 +167,64 @@ let -- this folder (the one boot.hs is in), if the boot cannot find it:
           inside = ["downloaded-quarks/superdirt-gui", "Extensions/SuperDirtGUI"]
       return (filter (not . null) [sdgFolderByHand, own]
               ++ [d ++ "/" ++ i ++ "/examples/tidal" | d <- supportDirs, i <- inside])
+    sdgSlashed :: String -> String
+    sdgSlashed = map (\c -> if c == '\\' then '/' else c)
     sdgHasFunctions :: FilePath -> IO Bool
-    sdgHasFunctions dir = do
-      r <- SDGEx.try (SDGIO.withFile (dir ++ "/functions/running.hs") SDGIO.ReadMode (\_ -> return ()))
-      return (either (\e -> const False (e :: SDGEx.SomeException)) (const True) r)
+    sdgHasFunctions dir = SDGDir.doesDirectoryExist (dir ++ "/functions")
     sdgFirst :: [FilePath] -> IO (Maybe FilePath)
     sdgFirst [] = return Nothing
     sdgFirst (d:ds) = do ok <- sdgHasFunctions d
                          if ok then return (Just d) else sdgFirst ds
-    -- the ghci command that loads one file of functions/, or says why it cannot
-    -- (one command per call: ghci runs the lines of a macro out of order)
-    sdgLoad :: String -> IO String
-    sdgLoad name = do
+    -- the .hs files of a folder, by name; none when there is no folder
+    sdgHsFiles :: FilePath -> IO [FilePath]
+    sdgHsFiles dir = do
+      ok <- SDGDir.doesDirectoryExist dir
+      names <- if ok then SDGDir.listDirectory dir else return []
+      return [dir ++ "/" ++ n | n <- SDGList.sort names, ".hs" `SDGList.isSuffixOf` n]
+    -- the names in functions/local/skip.txt, one a line, with or without .hs; # starts a comment
+    sdgSkips :: FilePath -> IO [String]
+    sdgSkips dir = do
+      let f = dir ++ "/functions/local/skip.txt"
+          trim = SDGList.dropWhileEnd (== ' ') . dropWhile (== ' ')
+          bare n = if ".hs" `SDGList.isSuffixOf` n then take (length n - 3) n else n
+      ok <- SDGDir.doesFileExist f
+      text <- if ok then readFile f else return ""
+      return [bare w | l <- lines text, let w = trim (takeWhile (/= '#') l), not (null w)]
+    -- one ghci command that loads every file: a script of one :script a file, in
+    -- order (ghci runs the commands a macro returns out of order), so a file with
+    -- an error stops only itself, and the error names it
+    sdgLoadAll :: String -> IO String
+    sdgLoadAll _ = do
       found <- sdgFirst =<< sdgCandidates
-      let slashed = map (\c -> if c == '\\' then '/' else c)
-      return $ case (found, name) of
-        (Just dir, "report") -> "putStrLn \"SuperDirtGUI: words and functions loaded, from " ++ slashed dir ++ "\""
-        (Just dir, _) -> ":script \"" ++ slashed dir ++ "/functions/" ++ name ++ ".hs\""
-        (Nothing, "report") -> "putStrLn \"SuperDirtGUI: the words are in, the functions are not: functions/ not found - set sdgFolderByHand in boot.hs, or SDG_TIDAL\""
-        (Nothing, _) -> "return ()"
+      case found of
+        Nothing -> return "putStrLn \"SuperDirtGUI: functions/ not found, so neither the words nor the functions are loaded - set sdgFolderByHand in BootTidal.hs, or SDG_TIDAL\""
+        Just found' -> do
+          let dir = sdgSlashed found'
+              name f = reverse (takeWhile (/= '/') (reverse f))
+              bare f = take (length (name f) - 3) (name f)
+          skips <- sdgSkips dir
+          shared <- sdgHsFiles (dir ++ "/functions")
+          own <- sdgHsFiles (dir ++ "/functions/local")
+          let files = [f | f <- shared ++ own, bare f `notElem` skips]
+          let parts = [":script \"" ++ f ++ "\"\nputStrLn \"  " ++ drop (length dir + 1) f ++ "\"\n" | f <- files]
+          tmp <- SDGDir.getTemporaryDirectory
+          let script = sdgSlashed tmp ++ "/superdirt-gui-boot.ghci"
+          writeFile script (concat parts ++ "putStrLn \"SuperDirtGUI: " ++ show (length files) ++ " files loaded from " ++ dir ++ "\"\n")
+          return (":script \"" ++ script ++ "\"")
+    -- one file by hand, by its name in functions/ (or local/...): :sdgload scenes
+    sdgLoad :: String -> IO String
+    sdgLoad n = do
+      found <- sdgFirst =<< sdgCandidates
+      return $ case found of
+        Just dir -> ":script \"" ++ sdgSlashed dir ++ "/functions/" ++ n ++ ".hs\""
+        Nothing -> "putStrLn \"SuperDirtGUI: functions/ not found\""
 :}
+
+:def! sdgloadall sdgLoadAll
 
 :def! sdgload sdgLoad
 
-:sdgload running
-
-:sdgload scenes
-
-:sdgload readers
-
-:sdgload report
+:sdgloadall
 
 :set prompt "tidal> "
 :set prompt-cont ""

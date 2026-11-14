@@ -520,7 +520,7 @@ The code::\dirt:: event play sends.
 METHOD:: previewCode
 The preview as a line of Tidal: code::d1 $ s "sdgkick:1" # note (-2) # pF "sdgdecay" 0.3::.
 The preset, the note and sustain if not their starting values, and every parameter moved away
-from the preset, as code::pF:: so it needs no code::examples/tidal/boot.hs::.
+from the preset, as code::pF:: so it needs no code::examples/tidal/BootTidal.hs::.
 RETURNS:: a link::Classes/String::, or nil with no preview.
 
 METHOD:: previewCopy
