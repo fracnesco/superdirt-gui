@@ -45,7 +45,7 @@ parameter of its header and one for `sustain`, a note, the preset menu and an or
 | **note** | semitones from the synth's own pitch, as Tidal's `note`: 0 is c5. Changing it plays |
 | a knob | its range is the one in the synth's header; letting go of it plays the note |
 | **play** | one note with these settings, sent as Tidal would send it, into the orbit chosen at the top right, with that orbit's effects and fader |
-| **copy** | puts the sound on the clipboard as a line of Tidal: the preset, the note, and only the knobs you moved away from the preset, as `pF`, so it works without `examples/tidal/boot.hs`: `d1 $ s "sdgkick:1" # note (-2) # pF "sdgdecay" 0.3` |
+| **copy** | puts the sound on the clipboard as a line of Tidal: the preset, the note, and only the knobs you moved away from the preset, as `pF`, so it works without `examples/tidal/BootTidal.hs`: `d1 $ s "sdgkick:1" # note (-2) # pF "sdgdecay" 0.3` |
 | **random** | every knob somewhere in its range, and plays it; the note, the preset and sustain stay |
 | **reset** | every knob back to the preset |
 | **save as...** | the knobs as a new preset at the end of the menu, under a name you give |

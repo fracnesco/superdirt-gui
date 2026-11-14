@@ -3671,7 +3671,7 @@ SDGWindow {
 	}
 
 	// the preview as a line of Tidal: the preset, the note, the sustain if changed,
-	// and every parameter dialed away from the preset, as pF so it needs no boot.hs
+	// and every parameter dialed away from the preset, as pF so it needs no BootTidal.hs
 	previewCode {
 		var m = preview, code;
 		if(m.isNil) { ^nil };

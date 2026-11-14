@@ -274,7 +274,7 @@ a target's OSC path (`/tidal/{td}`) leaves out every event without that word, fo
 `examples/tidal/multi target tidal/` routes with it. *Measured 2026-11-06 with Tidal 1.9.5.*
 
 **ghci runs the lines one `:def` macro returns out of order**: three `:script` lines from one macro ran last first. One
-command per call - `examples/tidal/boot.hs` calls its `:sdgload` once per file. *Measured 2026-11-06, GHC 9.12.*
+command per call - `examples/tidal/BootTidal.hs` makes one script of one `:script` line a file and runs that, with one command. *Measured 2026-11-06, GHC 9.12.*
 
 ## DSP and plugins
 

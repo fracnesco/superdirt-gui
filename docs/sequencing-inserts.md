@@ -90,9 +90,9 @@ inserts at once.
 
 ## The words
 
-The boot file defines one Tidal word per parameter of every effect. The block
-between `BEGIN insert effect words` and `END insert effect words` is written by
-`examples/tidal/make-fx-words.scd` from the effects' own tables: a knob or a
+The boot file loads one Tidal word per parameter of every effect, from
+`examples/tidal/functions/01-words-fx.hs`, which
+`examples/tidal/make-fx-words.scd` writes from the effects' own tables: a knob or a
 toggle is a `pF`, a menu a `pS`. Run it again after an effect's table changes.
 Six of the words are Tidal's own, with the same meaning: `hold`, `smear`,
 `decay`, `detune`, `ring` and `delay`.

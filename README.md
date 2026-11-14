@@ -135,9 +135,10 @@ hand.
 | `effects/` | `SynthDef("global_name" ++ ~dirt.numChannels)` reading the orbit's `dryBus` into its `effectBus`, then `~sdg.addGlobalEffect(\global_name, [\params])` | one of its parameters: `# pF "sdgspace" 0.5` |
 
 [examples/tidal/](examples/tidal/README.md) plays each of them from Tidal. Make
-[examples/tidal/boot.hs](examples/tidal/boot.hs) your Boot Tidal Path (Pulsar:
-Settings, Packages, tidalcycles): it declares every word, so you write
-`sdgcomb 0.4` for `pF "sdgcomb" 0.4`, and loads the extra functions. Then the
+[examples/tidal/BootTidal.hs](examples/tidal/BootTidal.hs) your Boot Tidal Path (Pulsar:
+Settings, Packages, tidalcycles): it loads every file of `functions/` - every
+word, so you write `sdgcomb 0.4` for `pF "sdgcomb" 0.4`, and the extra
+functions - then your own from `functions/local/`. Then the
 files in `lessons/`, a file at a time, starting with `00-setup.tidal`.
 Files 26 to 34 are pieces: nine parts each, `d1` to `d9`, one style each -
 drum and bass, ambient, electro, polyrhythms, big beat - in one
@@ -753,7 +754,7 @@ mouse wheel where it says two fingers.
 | [HelpSource/Classes/](HelpSource/Classes/) | the help files, cmd/ctrl + d on a class name |
 | [docs/](docs/README.md) | the long version: how it is built, the mixer, the window, every parameter, the drum machine, what SuperDirt does underneath |
 | [examples/superdirt-gui-demo.scd](examples/superdirt-gui-demo.scd) | a startup you can evaluate a block at a time |
-| [examples/tidal/](examples/tidal/README.md) | `boot.hs`, the Tidal boot file with every word and the functions (`functions/`); `multi target tidal/`, a boot that sends to TouchDesigner too; then `lessons/`, the same from Tidal, a file per thing: the parameter shortcuts, the synth, the module, choosing a player, the warp player, the global effect, your own copies, all of it together; then music: IDM in two manners, acid, arpeggios, stuttery beats, every voice in `synths/`, ten sample readers, samples picked by their tags, the drum machine family by family, effects for drums, pointillistic trance arpeggios after Lorenzo Senni, loops on one tempo with loopAt and chop; then five pieces of nine parts each, meant to play at once - drum and bass, ambient, electro, polyrhythms, big beat |
+| [examples/tidal/](examples/tidal/README.md) | `BootTidal.hs`, the Tidal boot file, which loads every word and function in `functions/` (and your own in `functions/local/`); `multi target tidal/`, a boot that sends to TouchDesigner too; then `lessons/`, the same from Tidal, a file per thing: the parameter shortcuts, the synth, the module, choosing a player, the warp player, the global effect, your own copies, all of it together; then music: IDM in two manners, acid, arpeggios, stuttery beats, every voice in `synths/`, ten sample readers, samples picked by their tags, the drum machine family by family, effects for drums, pointillistic trance arpeggios after Lorenzo Senni, loops on one tempo with loopAt and chop; then five pieces of nine parts each, meant to play at once - drum and bass, ambient, electro, polyrhythms, big beat |
 | [examples/grooves/](examples/grooves/) | a Tidal study in rhythm on the library - the Egyptian maqsum at jungle speed, chopped like the Amen, in the manner of ABADIR - with variations, a section that pushes it, and lines that drift by themselves; the Haskell functions that change a running pattern in place, crossfade scenes as an Octatrack does, and pick sample players are in `examples/tidal/functions/` |
 | [examples/pdef/](examples/pdef/) | the same sounds sequenced from SuperCollider with Pdefs and no Tidal: an `\sdg` event type that keeps a Pbind's beats, cycles and levels in line with Tidal's, then first beats, synths and scales, a step-grid drum machine, acid with slides, effects and the mixer from code, live changes, polyrhythm and euclid, chance and Markov chains, sliced breaks, a piece in sections; its README sets Tidal and Pbind side by side |
 | [install.scd](install.scd) | installs every optional quark (BusManager, BusRecorder, DigitDrag, ServerPanel, the inserts, Modality) in one go, and checks what you have |

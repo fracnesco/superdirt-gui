@@ -25,7 +25,7 @@ d4 $ s "~ ~ ~ cp" # pF "sdgroll" 6 # pF "sdgrollcurve" 0.8    -- a roll that spe
 
 [38-drum-fx.tidal](../examples/tidal/lessons/38-drum-fx.tidal) plays every one, and
 [library.md](library.md) lists every parameter with its range and default. In
-[boot.hs](../examples/tidal/boot.hs) the words are declared, so `sdgboom 0.4` works without
+[BootTidal.hs](../examples/tidal/BootTidal.hs) the words are declared, so `sdgboom 0.4` works without
 `pF`.
 
 ## How each one works
