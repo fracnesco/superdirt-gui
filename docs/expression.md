@@ -27,12 +27,8 @@ conduct "<0.8 1 0.6>"
 
 ## In Tidal
 
-The words and four functions are in `examples/tidal/functions/expression.hs`.
-The boot file does not load it yet; once Tidal has started:
-
-```haskell
-:sdgload expression
-```
+The words and four functions are in `examples/tidal/functions/expression.hs`,
+which the boot file loads with the rest of `functions/`.
 
 | function | what it does |
 |---|---|

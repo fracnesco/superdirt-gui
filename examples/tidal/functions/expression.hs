@@ -2,11 +2,8 @@
 --
 -- the words vel, acc, art, expr, dyn; and human, conduct, cresc, hits.
 --
--- Not loaded by the boot file yet: load it once, after Tidal has started,
---
---   :sdgload expression
---
--- or, with a boot file of your own,
+-- ../BootTidal.hs loads it with every file of this folder. With a boot file
+-- of your own, load it from yours:
 --
 --   :script "/path/to/superdirt-gui/examples/tidal/functions/expression.hs"
 --
