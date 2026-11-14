@@ -3,9 +3,9 @@
 -- readers, tuned, grainy, frozen, folded, crushed, crossed, layered,
 -- scratched, smeared, onsets, selfish, everyReader, eachReader.
 --
--- ../boot.hs loads this file when Tidal starts, after the words, so
--- these are there like d1 or hush. With a boot file of your own, load it
--- from yours (after the line that starts Tidal):
+-- ../BootTidal.hs loads this file when Tidal starts, with every file of this
+-- folder in name order, so these are there like d1 or hush. With a boot file
+-- of your own, load it from yours (after the line that starts Tidal):
 --
 --   :script "/path/to/superdirt-gui/examples/tidal/functions/readers.hs"
 --
