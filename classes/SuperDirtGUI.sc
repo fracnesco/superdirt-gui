@@ -153,6 +153,7 @@ SuperDirtGUI {
 	var freed = false;		// after free: tags, midi and sleep are never made again
 	var <fxControl;			// the SDGFxControl: inserts played from Tidal, and the lfos' clock
 	var <nodeInfo;			// the SDGNodeInfo: what our nodes are, for ServerPanel's node tree
+	var <expression;		// the SDGExpression: vel, acc, art, expr and the conductor
 	var pickers;			// DirtOrbit -> [our diversion, the one it replaced]
 	var warnedPicker = false;
 
@@ -184,6 +185,7 @@ SuperDirtGUI {
 		pickers = IdentityDictionary.new;
 		fxControl = SDGFxControl(this);
 		nodeInfo = SDGNodeInfo(this);
+		expression = SDGExpression(this);
 		CmdPeriod.add(this);
 		this.prWhenOrbitsExist { this.prInstallTagPicker; this.prWatchTree; this.sleep !? (_.start) };
 	}
@@ -657,7 +659,8 @@ SuperDirtGUI {
 	*eventWords {
 		^#[\s, \n, \sound, \note, \legato, \accelerate, \channel, \cycle, \cps, \orbit,
 			\instrument, \type, \buffer, \bufnum, \unitDuration, \fadeInTime, \endSpeed,
-			\synthGroup, \dirtOut, \i_out, \player, \diversion]
+			\synthGroup, \dirtOut, \i_out, \player, \diversion,
+			\vel, \acc, \art, \expr, \dyn]	// SDGExpression's
 	}
 
 	// ----- sample players (see SDGSamplePlayer)
@@ -2343,6 +2346,8 @@ SuperDirtGUI {
 		fxControl !? (_.free);
 		nodeInfo !? (_.free);
 		nodeInfo = nil;
+		expression !? (_.free);
+		expression = nil;
 		fxControl = nil;
 		dirtWarnedOutOfOrbit !? { |w| dirt.warnOutOfOrbit = w; dirtWarnedOutOfOrbit = nil };
 		silentBus !? { silentBus.free; silentBus = nil };

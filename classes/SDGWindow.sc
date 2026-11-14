@@ -2678,7 +2678,8 @@ SDGWindow {
 		var banks = lib.buffers.keys.asArray;
 		// sdgcontrol plays nothing: it is how a pattern drives the inserts (SDGFxControl)
 		// nor the names of inserts listening to Tidal (s "growl")
-		var fxSounds = [SDGFxControl.soundName] ++ (sdg.fxControl !? { |c| c.soundNames } ? []);
+		// and sdgconduct, the band's dynamics (SDGExpression)
+		var fxSounds = [SDGFxControl.soundName, SDGExpression.conductName] ++ (sdg.fxControl !? { |c| c.soundNames } ? []);
 		var synths = lib.synthEvents.keys.asArray.reject { |k| fxSounds.includes(k) }.collect(_.asString).sort;
 		var wasSelected = selected, pairs;
 		var nameHas = { |name| query[\words].every { |w| name.toLower.contains(w) } };

@@ -1,0 +1,95 @@
+TITLE:: SDGExpression
+summary:: how a note is played: vel, acc, art, expr and the conductor, the same on every sound
+categories:: Libraries>SuperDirtGUI
+related:: Classes/SuperDirtGUI, Classes/SDGFxControl
+
+DESCRIPTION::
+Made by link::Classes/SuperDirtGUI:: as code::~sdg.expression::, freed with it. Four Tidal words tell any sound how to play a note, and a fifth moves the whole band:
+
+table::
+## strong::word:: || strong::range:: || strong::neutral:: || strong::what it does::
+## vel || 0 to 1 || 0.8 || how hard: each 0.1 is 3 dB, and the sound's colour moves with it
+## acc || -1 to 1 || 0 || an accent on top of vel (1 adds 0.3), a ghost note (-1)
+## art || 0 to 1 || 0.5 || the note's length (a quarter at 0, twice at 1) and the sound's own decay
+## expr || 0 to 1 || 0.5 || intensity: darker and gentler below, brighter and harder above
+## dyn || 0 to 1 || 0.8 || the conductor, added to every note's vel
+::
+
+A module, code::sdgexpr::, is put first in SuperDirt's list, so it changes the event's gain, sustain and parameters before code::sound:: or a sample player reads them. What a word does to a sound beyond level and length is written in the sound's own file, under its parameters, as code::// expression:: lines (see code::docs/expression.md::). Samples share one profile, link::#*sampleProfileText::; a bank can have its own (link::#-setProfile::). The sound code::sdgconduct:: plays nothing: each of its events sets the conductor from its own time on, for every orbit. Tidal's side is code::examples/tidal/functions/expression.hs:: (code::hits::, code::cresc::, code::human::, code::conduct::).
+
+code::
+~sdg.expression.profiles[\sdgkick];          // the lines read from synths/sdgkick.scd
+~sdg.expression.setProfile(\breaks125, "vel  cutoff  x0.3..x1  from 18000");
+~sdg.expression.setProfile(\breaks125, nil);  // back to the shared sample profile
+::
+
+CLASSMETHODS::
+
+METHOD:: new
+Made by SuperDirtGUI; there is no need to make one by hand.
+ARGUMENT:: sdg
+The link::Classes/SuperDirtGUI::.
+
+METHOD:: sampleProfileText
+The profile every sample bank shares, as text in the files' form: one line per word, parameter and range.
+
+METHOD:: dbPerVel
+dB per unit of vel, 30 (0.1 of vel is 3 dB).
+
+METHOD:: accVel
+What code::acc 1:: adds to vel, 0.3.
+
+METHOD:: moduleName
+The module's name, code::\sdgexpr::.
+
+METHOD:: conductName
+The conductor's sound, code::\sdgconduct::.
+
+METHOD:: profileOfFile
+The lines under code::// expression:: in a file's header.
+ARGUMENT:: path
+A content file.
+RETURNS:: an link::Classes/Array:: of link::Classes/Event::s (word, param, mul, lo, hi, from)
+
+METHOD:: parseLines
+Reads lines of the form code::vel  sdgtone  x0.5..x1.3  from 18000::; a line it cannot read is warned about and left out.
+ARGUMENT:: lines
+An link::Classes/Array:: of link::Classes/String::s.
+RETURNS:: an link::Classes/Array:: of link::Classes/Event::s
+
+METHOD:: position
+Where a value of a word lies: -1 at its low end, 0 at the neutral point, 1 at its high end.
+ARGUMENT:: word
+code::\vel::, code::\acc::, code::\art:: or code::\expr::.
+ARGUMENT:: value
+A number.
+
+INSTANCEMETHODS::
+
+METHOD:: profiles
+The synths' lines, by the synth's name, read from the files at start and whenever SuperDirtGUI reads a file again.
+
+METHOD:: setProfile
+A bank's own lines, in place of the shared sample profile.
+ARGUMENT:: name
+The bank.
+ARGUMENT:: text
+Lines in the files' form, or nil to go back to the shared profile.
+
+METHOD:: profileFor
+The lines an event of a sound uses.
+ARGUMENT:: name
+The sound's name.
+ARGUMENT:: isSample
+Whether the event plays a sample.
+
+METHOD:: conductorAt
+The conductor's dyn at a time (code::Main.elapsedTime:: seconds), 0.8 when nothing was conducted.
+ARGUMENT:: time
+Seconds.
+
+METHOD:: conducting
+Whether the conductor is anywhere but neutral, now or later.
+
+METHOD:: free
+Takes the module and code::sdgconduct:: out. SuperDirtGUI's code::free:: calls it.
