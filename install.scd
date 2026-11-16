@@ -26,6 +26,8 @@
 //   Reverbs       four reverb inserts: Hall, Plate, Coil, Shimmer (on FxKit too)
 //   Imager        a stereo imager insert in up to four bands (on FxKit too)
 //   Modality-toolkit   MIDI controllers on the mixer (~sdg.midi)
+//   sc-mapper          the mapper behind ~sdg.midi (../sc mapper, or its quark):
+//                      without it there is no controller mapping
 //
 // Not quarks, so not here: VSTPlugin, sc3-plugins and mi-UGens are server
 // plugins you download and copy into the Extensions folder by hand -
