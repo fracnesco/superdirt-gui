@@ -339,6 +339,10 @@ SDGWindow {
 				\learn, {
 					this.prMidiChanged;
 					args[0] !? { |m| { if(this.isOpen) { hints.note("% %  ->  %".format(m.ktl, m.element, m.target.label)) } }.defer }
+				},
+				// switched somewhere else: the Mapper's window, another module's
+				\learnMode, {
+					if(args[0] != midiLearning) { { if(this.isOpen) { this.midiLearning = args[0] } }.defer }
 				}
 			)
 		};
@@ -479,7 +483,7 @@ SDGWindow {
 			.states_([["from tidal", colText, colPanel]]);
 		tidalBtn.action = { sdg.tidalLog.gui };
 		hints.attach(tidalBtn, "a window with every event Tidal sends, as text: pattern, orbit, cycle, sound and parameters");
-		// one button for all of MIDI: it opens SDGMidiWindow (controllers, learn,
+		// one button for all of MIDI: it opens the Mapper's window (controllers, learn,
 		// mappings) and lights while learn mode is on
 		learnBtn = Button().fixedWidth_(64).states_([
 			["midi", colText, colPanel],
@@ -2301,7 +2305,8 @@ SDGWindow {
 			"midi learn: click what to map, then move a control on the controller"
 		} { "midi learn off" });
 		this.prMidiPaintAll;
-		sdg.midi.changed(\learnMode, midiLearning);
+		// the Mapper's, so the knobs of effect windows are armed by a click as well
+		sdg.midi.learnMode = midiLearning;
 	}
 
 	// the next element moved on a controller is mapped to address
@@ -2324,7 +2329,7 @@ SDGWindow {
 			} {
 				MenuAction("learn midi", { this.prMidiArm(address) })
 			},
-			MenuAction("edit mapping...", { sdg.midi.gui.select(address) }).enabled_(m.notNil),
+			MenuAction("edit mapping...", { sdg.midi.edit(address) }).enabled_(m.notNil),
 			MenuAction("remove midi mapping", { sdg.midi.unmap(address) }).enabled_(m.notNil),
 			MenuAction("post its code", { m.asCode.postln }).enabled_(m.notNil)
 		]);
@@ -4144,8 +4149,7 @@ SDGWindow {
 		// after sdg.free these answer nil, and nothing is made again to be told
 		sdg.midi !? { |m|
 			m.removeDependant(this);
-			if(midiLearning) { m.cancelLearn };
-			{ m.changed(\learnMode, false) }.defer(0.05);	// once the window is gone
+			if(midiLearning) { m.cancelLearn; m.learnMode = false };
 		};
 		sdg.tags !? { |t| t.removeDependant(this) };
 		tagDialog !? { |w| if(w.isClosed.not) { w.close } };
