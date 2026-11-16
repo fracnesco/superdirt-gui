@@ -59,7 +59,7 @@
 // marks what can be mapped, an orange one what is waiting; a mapped control
 // shows blue (a knob's arc, a fader's handle, a button's letter). A right click
 // on any of them learns, edits, removes or posts its mapping. Knobs follow a
-// controller. The midi button opens SDGMidiWindow: controllers found and
+// controller. The midi button opens the Mapper's window: controllers found and
 // connected, learn mode on and off, every mapping in depth; it is lit while
 // learn mode is on.
 //
