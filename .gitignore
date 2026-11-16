@@ -11,3 +11,6 @@ ignore/
 # your own Tidal code, loaded at boot (examples/tidal/functions/local/README.md)
 examples/tidal/functions/local/*
 !examples/tidal/functions/local/README.md
+
+# UI snapshots and mock-ups, made while working on the windows
+ui-shots/
