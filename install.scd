@@ -44,10 +44,10 @@ var quarks = [
 	["https://github.com/fracnesco/sc-recorder.git", \BusRecorder],
 	["https://github.com/fracnesco/sc-digit-drag.git", \DigitDrag],
 	["https://github.com/fracnesco/sc-server-panel.git", \ServerPanel],
+	["https://github.com/fracnesco/sc-fx-kit.git", \FxUnit],		// what every effect stands on
 	["https://github.com/fracnesco/sc-eq.git", \ParaEQ],
 	["https://github.com/fracnesco/sc-compressor.git", \Compressor],
 	["https://github.com/fracnesco/supercollider-insight-meter.git", \Insight],
-	["https://github.com/fracnesco/sc-fx-kit.git", \FxParamUnit],
 	["https://github.com/fracnesco/sc-growl.git", \Growl],
 	["https://github.com/fracnesco/sc-tunnel.git", \Tunnel],
 	["https://github.com/fracnesco/sc-smear.git", \Smear],
@@ -104,10 +104,11 @@ var have = { |names| names.every { |n| n.asSymbol.asClass.notNil } };
 	["BusRecorder", [\BusRecorder]],
 	["DigitDrag", [\DigitDrag]],
 	["ServerPanel", [\ServerPanel]],
+	["FxKit", [\FxUnit, \FxParamUnit]],
 	["ParaEQ", [\ParaEQ]],
 	["Compressor", [\Compressor]],
 	["Insight", [\Insight]],
-	["FxKit inserts", [\FxParamUnit, \Growl, \Tunnel, \Smear, \Cloud, \Stammer, \Sympathy, \Spiral]],
+	["FxKit inserts", [\Growl, \Tunnel, \Smear, \Cloud, \Stammer, \Sympathy, \Spiral]],
 	["Reverb inserts", [\Hall, \Plate, \Coil, \Shimmer]],
 	["Imager insert", [\Imager]],
 	["Modality", [\MKtl]],
@@ -130,3 +131,7 @@ if (\SuperDirt.asClass.notNil and: { SuperDirt.findMethod(\loadSoundFilesToBank)
 //   Quarks.uninstall("sc-eq"); Quarks.install("https://github.com/fracnesco/sc-eq.git");
 //
 // For the others, Quarks.update("sc-recorder") etc., then recompile.
+//
+// sc-eq and sc-fx-kit go together: until November 2026 FxUnit and the effect
+// widgets lived in sc-eq, and now live in sc-fx-kit. Update both at once, or
+// the class library finds those classes twice (or not at all).

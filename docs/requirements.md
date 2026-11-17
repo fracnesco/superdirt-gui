@@ -177,15 +177,16 @@ Quarks.install("https://github.com/fracnesco/sc-bus-manager.git");   // BusManag
 Quarks.install("https://github.com/fracnesco/sc-recorder.git");      // BusRecorder
 Quarks.install("https://github.com/fracnesco/sc-digit-drag.git");    // DigitDrag
 Quarks.install("https://github.com/fracnesco/sc-server-panel.git");  // ServerPanel
-Quarks.install("https://github.com/fracnesco/sc-eq.git");            // ParaEQ
+Quarks.install("https://github.com/fracnesco/sc-fx-kit.git");        // FxKit, what every effect stands on
+Quarks.install("https://github.com/fracnesco/sc-eq.git");            // ParaEQ (pulls FxKit)
 Quarks.install("https://github.com/fracnesco/sc-compressor.git");    // Compressor (pulls ParaEQ)
 Quarks.install("https://github.com/fracnesco/supercollider-insight-meter.git");   // Insight
 Quarks.install("Modality-toolkit");                                  // MIDI controllers
 thisProcess.recompile;
 ```
 
-The seven creative inserts, the four reverbs and the imager are built on FxKit, which is
-built on ParaEQ. Each manifest pulls the other two in:
+The seven creative inserts, the four reverbs and the imager are built on FxKit. Each
+manifest pulls it in:
 
 ```supercollider
 Quarks.install("https://github.com/fracnesco/sc-growl.git");
@@ -205,6 +206,10 @@ repository name, then recompile. SuperCollider 3.13's updater always pulls a
 branch called `master`, so it fails on the repositories whose branch is
 `main`: sc-bus-manager, sc-eq, sc-compressor and supercollider-insight-meter.
 For those, `Quarks.uninstall` and `Quarks.install` again instead.
+
+Update sc-eq and sc-fx-kit together. Until November 2026 `FxUnit`, `FxChain`
+and the effect widgets lived in sc-eq; now they live in sc-fx-kit, and one
+without the other finds those classes twice, or not at all.
 
 ### Plugins
 
@@ -247,10 +252,11 @@ var have = { |names| names.every { |n| n.asSymbol.asClass.notNil } };
 	["BusManager", [\BusManager]],
 	["BusRecorder", [\BusRecorder]],
 	["DigitDrag", [\DigitDrag]],
+	["FxKit", [\FxUnit, \FxParamUnit]],
 	["ParaEQ", [\ParaEQ]],
 	["Compressor", [\Compressor]],
 	["Insight", [\Insight]],
-	["FxKit inserts", [\FxParamUnit]],
+	["FxKit inserts", [\Growl]],
 	["Reverb inserts", [\Hall, \Plate, \Coil, \Shimmer]],
 	["Modality", [\MKtl]],
 	["VSTPlugin", [\VSTPlugin]],
