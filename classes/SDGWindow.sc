@@ -489,10 +489,21 @@ SDGWindow {
 			["midi", colText, colPanel],
 			["midi", Color.black, colSel]
 		]);
-		learnBtn.action = { |b| b.value = midiLearning.binaryValue; sdg.midi.gui };
-		hints.attach(learnBtn, if(SDGMidi.isAvailable) {
-			"MIDI: find and connect a controller, midi learn, every mapping - lit while midi learn is on"
-		} { "MIDI: Tidal controls only - controllers need the Modality-toolkit quark" });
+		learnBtn.action = { |b|
+			b.value = midiLearning.binaryValue;
+			// without sc-mapper there is no window to open: say so, not nothing
+			if(\Mapper.asClass.isNil) {
+				("SuperDirtGUI: MIDI needs the sc-mapper quark - install it with\n"
+					"  Quarks.install(\"https://github.com/fracnesco/sc-mapper.git\"); thisProcess.recompile;").warn;
+				hints.note("MIDI needs the sc-mapper quark - see the post window");
+			} {
+				sdg.midi !? (_.gui)
+			}
+		};
+		hints.attach(learnBtn, case
+			{ \Mapper.asClass.isNil } { "MIDI: needs the sc-mapper quark, not installed - click for how to install it" }
+			{ SDGMidi.isAvailable } { "MIDI: find and connect a controller, midi learn, every mapping - lit while midi learn is on" }
+			{ "MIDI: Tidal controls only - controllers need the Modality-toolkit quark" });
 		settingsBtn = Button().fixedWidth_(70).states_([["settings", colText, colPanel]]);
 		settingsBtn.action = { sdg.settings };
 		hints.attach(settingsBtn, "settings kept on this computer: whether silent orbits sleep, and after how long");
