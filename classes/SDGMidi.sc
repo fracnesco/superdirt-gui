@@ -24,7 +24,10 @@
 // mapped to something else - take a mapping away to free it.
 //
 // A session keeps the code as midi.scd, and running that file puts the
-// mappings back; the Mapper's own file leaves SuperDirtGUI's out. Says again
+// mappings back; the Mapper's own file leaves SuperDirtGUI's out. The Tidal
+// controls mapped through here are SuperDirtGUI's too (claimed on the
+// Mapper); those mapped in the Mapper's own window stay the Mapper's, and
+// clear and free leave them alone. Says again
 // whatever the Mapper says: \maps, \map, \moved, \learn, \ktls, \devices,
 // \learnMode.
 //
@@ -75,7 +78,19 @@ SDGMidi {
 
 	prStrip { |address| ^if (address[0] == \sdg) { address.drop(1) } { address } }
 
-	prMine { |m| ^#[\sdg, \tidal].includes(m.target.providerKey) }
+	// SuperDirtGUI's: the mixer's, and the Tidal controls this mapped. Other
+	// Tidal mappings are the Mapper's own, saved in its own file
+	prMine { |m| ^this.prMineAddress(m.target.address) }
+
+	prMineAddress { |address|
+		^switch(address[0],
+			\sdg, { true },
+			\tidal, { mapper.notNil and: { mapper.claimOf(address) == \sdg } },
+			{ false })
+	}
+
+	// a Tidal control mapped from here: saved in midi.scd, so the Mapper's file leaves it out
+	prClaim { |address| if (address[0] == \tidal) { mapper.claim(address, \sdg) } }
 
 	// ------------------------------------------------------------ controllers
 
@@ -111,7 +126,9 @@ SDGMidi {
 			"SuperDirtGUI midi: no such target %, mapping skipped".format(address.asCompileString).warn;
 			^nil
 		};
-		^mapper.map(ktl, element, this.prAddr(address), lo, hi, curve, invert, takeover, mode)
+		address = this.prAddr(address);
+		this.prClaim(address);
+		^mapper.map(ktl, element, address, lo, hi, curve, invert, takeover, mode)
 	}
 
 	unmap { |address| mapper !? { mapper.unmap(this.prAddr(address)) } }
@@ -124,12 +141,15 @@ SDGMidi {
 	remove { |map| mapper !? { mapper.remove(map) } }
 
 	// SuperDirtGUI's mappings only: what a file of them starts with. The
-	// controllers stay - other things may be mapped on them
+	// controllers stay - other things may be mapped on them - and so do the
+	// Tidal mappings made in the Mapper's own window or file
 	clear {
+		var tidal;
 		if (mapper.isNil) { ^this };
 		this.cancelLearn;
 		mapper.clearProvider(\sdg);
-		mapper.clearProvider(\tidal);
+		tidal = mapper.claimsOf(\sdg);
+		tidal.do { |a| mapper.unmap(a); mapper.unclaim(a) };
 	}
 
 	mapFor { |address| ^mapper !? { mapper.mapFor(this.prAddr(address)) } }
@@ -150,7 +170,8 @@ SDGMidi {
 		if (this.class.isAvailable.not) {
 			"SuperDirtGUI: MIDI learn needs the Modality toolkit and sc-mapper".warn; ^this
 		};
-		mapper.learn(this.prAddr(address), action);
+		address = this.prAddr(address);
+		mapper.learn(address, { |m| if (m.notNil) { this.prClaim(address) }; action.value(m) });
 	}
 
 	// only a learn that was for something of SuperDirtGUI's
@@ -238,6 +259,8 @@ SDGMidi {
 
 	// ---------------------------------------------------------------------------
 
+	// SuperDirtGUI's mappings go (midi.scd has them); the Mapper's own stay,
+	// and a learn armed for the mixer is cancelled
 	free {
 		if (mapper.isNil) { ^this };
 		this.clear;
