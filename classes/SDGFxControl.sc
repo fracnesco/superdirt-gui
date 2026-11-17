@@ -45,7 +45,7 @@ SDGFxControl {
 	var sounds;			// insert name -> (insert:, keys: word -> key, event: what was added to the library)
 	var warned;			// names already warned about as taken by the library
 	var clocked;		// the inserts that hear the clock
-	var lastClock;		// insert -> [cps, cycle] last told
+	var lastClock;		// insert -> [cps, cycle, synth] last told
 	var dirty, redrawPending;	// inserts whose window has not seen the new values; when that was scheduled
 
 	*new { |sdg| ^super.newCopyArgs(sdg).init }
@@ -249,12 +249,14 @@ SDGFxControl {
 		}
 	}
 
-	// half a cycle between two tellings is plenty: the lfo runs on at the cps
+	// half a cycle between two tellings is plenty: the lfo runs on at the cps.
+	// A synth made since (an orbit rebuilt, a cmd-period) is told at once: it
+	// starts from fx.state, which has the cps but not where the cycle is
 	prClock { |cps, cycle|
 		clocked.do { |insert|
-			var last = lastClock[insert];
-			if(last.isNil or: { last[0] != cps } or: { (cycle - last[1]).abs >= 0.5 }) {
-				lastClock[insert] = [cps, cycle];
+			var last = lastClock[insert], synth = insert.fx !? (_.synth);
+			if(last.isNil or: { last[0] != cps } or: { (cycle - last[1]).abs >= 0.5 } or: { last[2] !== synth }) {
+				lastClock[insert] = [cps, cycle, synth];
 				insert.prClock(cps, cycle);
 			}
 		}
