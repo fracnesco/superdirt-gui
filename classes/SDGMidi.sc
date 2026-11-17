@@ -107,7 +107,7 @@ SDGMidi {
 		kind = address.first !? (_.asSymbol);
 		// a kind there is no longer (a file from a version with group tracks): skipped,
 		// so the mappings after it still land
-		if (kind != \insert and: { SDGMidiTarget.kinds[kind].isNil }) {
+		if (SDGMidiTarget.kinds[kind].isNil) {
 			"SuperDirtGUI midi: no such target %, mapping skipped".format(address.asCompileString).warn;
 			^nil
 		};
@@ -154,16 +154,23 @@ SDGMidi {
 	}
 
 	// only a learn that was for something of SuperDirtGUI's
-	cancelLearn { if (this.armed.notNil) { mapper.cancelLearn } }
+	cancelLearn { if (this.prArmedHere) { mapper.cancelLearn } }
 
-	isLearning { ^this.armed.notNil }
+	isLearning { ^this.prArmedHere }
 
-	// what is waiting for the controller, as an SDGMidiTarget; nil when nothing
-	// of SuperDirtGUI's is
+	// a learn for something of the mixer's, an insert's or a Tidal control: the
+	// Mapper's own window arms Tidal controls too, so those count as well
+	prArmedHere {
+		var t = mapper !? { mapper.armed };
+		^t.notNil and: { #[\sdg, \tidal].includes(t.providerKey) }
+	}
+
+	// what is waiting for the controller, as an SDGMidiTarget ([\insert, ...]
+	// among them); nil when nothing of SuperDirtGUI's is
 	armed {
-		var t = mapper !? { mapper.armed }, a;
-		if (t.isNil or: { #[\sdg, \tidal].includes(t.providerKey).not }) { ^nil };
-		a = this.prStrip(t.address);
+		var a;
+		if (this.prArmedHere.not) { ^nil };
+		a = this.prStrip(mapper.armed.address);
 		^if (SDGMidiTarget.kinds[a[0]].notNil) { try { SDGMidiTarget(sdg, a) } }
 	}
 

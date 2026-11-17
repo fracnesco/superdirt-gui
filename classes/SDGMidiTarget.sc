@@ -15,6 +15,8 @@
 //   [\masterLevel]                                 the master's fader
 //   [\play]                                       the explorer's play button
 //   [\tidal, \name]                               Tidal's cF "name", through its port 6010
+//   [\insert, where, kind, n, key]                an insert's own parameter (see SDGMapProvider):
+//                                                 what it is, its range and value are its effect's
 //
 // An effect is named as SuperDirt names it (fx.name): an orbit holds one
 // effect of a name. A target whose orbit, effect or return is not there
@@ -42,7 +44,8 @@ SDGMidiTarget {
 			\returnParam -> (args: #[\return, \param]),
 			\masterLevel -> (args: #[]),
 			\play -> (args: #[], trigger: true),
-			\tidal -> (args: #[\name])
+			\tidal -> (args: #[\name]),
+			\insert -> (args: #[\where, \effect, \index, \key])
 		];
 	}
 
@@ -58,8 +61,11 @@ SDGMidiTarget {
 	}
 
 	kind { ^address[0] }
-	isToggle { ^kinds[this.kind][\toggle] == true }
-	isTrigger { ^kinds[this.kind][\trigger] == true }
+	isToggle { ^if (this.kind == \insert) { this.prInsertDesc !? { |d| d[\kind] == \toggle } ? false } { kinds[this.kind][\toggle] == true } }
+	isTrigger { ^if (this.kind == \insert) { this.prInsertDesc !? { |d| d[\kind] == \trigger } ? false } { kinds[this.kind][\trigger] == true } }
+
+	// an insert's parameter, as the provider describes it (sc-mapper's MapperUnits): nil when it is not there
+	prInsertDesc { ^sdg.midi !? { |m| m.provider !? { |p| try { p.mapTargetAt(address) } } } }
 
 	== { |that| ^that.isKindOf(SDGMidiTarget) and: { that.address == address } }
 	hash { ^address.hash }
@@ -87,6 +93,7 @@ SDGMidiTarget {
 		^switch(this.kind,
 			\play, { true },
 			\tidal, { true },
+			\insert, { this.prInsertDesc.notNil },
 			\fader, { this.orbit.notNil }, \mute, { this.orbit.notNil }, \solo, { this.orbit.notNil },
 			\param, { this.fx.notNil },
 			\returnParam, { this.fx.notNil },
@@ -100,6 +107,7 @@ SDGMidiTarget {
 
 	// the range a mapping's lo and hi live in, and its warp
 	spec {
+		if (this.kind == \insert) { ^this.prInsertDesc !? { |d| d[\spec] } ?? { ControlSpec(0, 1) } };
 		^case
 		{ this.isToggle or: { this.isTrigger } } { ControlSpec(0, 1, \lin, 1, 0) }
 		{ #[\fader, \trackLevel, \returnLevel, \masterLevel].includes(this.kind) } { SDGWindow.paramSpecs[\orbitAmp] }
@@ -110,11 +118,15 @@ SDGMidiTarget {
 	}
 
 	// where a new mapping's lo and hi start
-	range { ^if (this.kind == \tidal) { [0, 1] } { this.spec !? { |sp| [sp.minval, sp.maxval] } } }
+	range {
+		if (this.kind == \insert) { this.prInsertDesc !? { |d| d[\range] !? { |r| ^r } } };
+		^if (this.kind == \tidal) { [0, 1] } { this.spec !? { |sp| [sp.minval, sp.maxval] } }
+	}
 
 	// in the target's own units (an amp, a frequency, 0/1 for a toggle); nil when it does not exist
 	value {
 		var i = this.orbitIndex;
+		if (this.kind == \insert) { ^this.prInsertDesc !? { |d| d[\get].value } };
 		if (this.exists.not) { ^nil };
 		^switch(this.kind,
 			\fader, { sdg.faderValues !? { |v| v[i] } },
@@ -134,6 +146,7 @@ SDGMidiTarget {
 
 	value_ { |x|
 		var i = this.orbitIndex;
+		if (this.kind == \insert) { if (x.isNumber) { this.prInsertDesc !? { |d| d[\set].value(x) } }; ^this };
 		if (this.exists.not or: { x.isNumber.not }) { ^this };
 		switch(this.kind,
 			\fader, { sdg.setFader(i, x) },
@@ -153,6 +166,7 @@ SDGMidiTarget {
 
 	// the play button: what the window has selected, so only with the window open
 	trigger {
+		if (this.kind == \insert) { ^this.prInsertDesc !? { |d| d[\trigger] !? (_.value) ?? { d[\set].value(1) } } };
 		switch(this.kind,
 			\play, { sdg.controlWindow !? { |w| { w.playSelected }.defer } },
 			{ this.value = 1 })
@@ -175,7 +189,8 @@ SDGMidiTarget {
 			\returnParam, { "return % %".format(address[1], address[2]) },
 			\masterLevel, { "master level" },
 			\play, { "play" },
-			\tidal, { "tidal cF \"%\"".format(address[1]) })
+			\tidal, { "tidal cF \"%\"".format(address[1]) },
+			\insert, { this.prInsertDesc !? { |d| d[\label] } ?? { "% % % %".format(*address.drop(1)) } })
 	}
 
 	*effectLabel { |name|
