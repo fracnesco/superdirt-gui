@@ -43,6 +43,10 @@ SDGMidi {
 	*modality { ^\MKtl.asClass }
 	*isAvailable { ^this.modality.notNil and: { this.mapperClass.notNil } }
 
+	// whether there is a Mapper to map with at all (without Modality only Tidal
+	// controls) - a session asks before it writes midi.scd
+	*hasMapper { ^this.mapperClass.notNil }
+
 	*tidalPort { ^this.mapperClass !? (_.tidalPort) ? 6010 }
 	*tidalPort_ { |port| this.mapperClass !? { |c| c.tidalPort = port } }
 
@@ -63,6 +67,9 @@ SDGMidi {
 	}
 
 	mapper { ^mapper }
+
+	// this one maps: there is a Mapper, and it has not been freed
+	canMap { ^mapper.notNil }
 
 	// the Mapper says something: so does this, to whoever listens here
 	update { |who, what ... args|
@@ -230,9 +237,13 @@ SDGMidi {
 				lines.add("~sdg.midi.useKtl(%, %);".format(this.class.codeOf(k), this.ktls[k].asCompileString))
 			};
 		};
-		maps.do { |m| lines.add(m.asCode("~sdg.midi", this.prStrip(m.target.address))) };
+		maps.do { |m| lines.add(this.lineOf(m)) };
 		^lines.join("\n") ++ "\n"
 	}
+
+	// one mapping as the line midi.scd holds for it: ~sdg.midi.map(...), its
+	// address SuperDirtGUI's (no \sdg in front)
+	lineOf { |map| ^map.asCode("~sdg.midi", this.prStrip(map.target.address)) }
 
 	save { |path|
 		var f = File(path.standardizePath, "w");
