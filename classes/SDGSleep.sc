@@ -176,9 +176,12 @@ SDGSleep {
 			def.send(server);
 			server.sync;
 			this.prFreeWatchers;
-			watchers = (this.dirt.orbits ? []).collect { |orbit, i|
-				Synth.tail(RootNode(server), name,
-					[\dryBus, orbit.dryBus.index, \effectBus, orbit.globalEffectBus.index, \orbitIndex, i])
+			// freed during the round trip: no watchers, or they would run for good
+			if(running) {
+				watchers = (this.dirt.orbits ? []).collect { |orbit, i|
+					Synth.tail(RootNode(server), name,
+						[\dryBus, orbit.dryBus.index, \effectBus, orbit.globalEffectBus.index, \orbitIndex, i])
+				};
 			};
 		}.play(SystemClock)
 	}
