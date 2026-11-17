@@ -113,7 +113,8 @@ SDGFxControl {
 			var keys;
 			if(insert.listening and: { insert.canListen }) {
 				keys = insert.tidalKeys;
-				this.class.wordsOf(insert.tidalName, keys ++ [\preset]).do { |pair|
+				// the old names of renamed parameters too: a pattern written before still works
+				this.class.wordsOf(insert.tidalName, keys ++ insert.tidalOldKeys ++ [\preset]).do { |pair|
 					words[pair[0]] = [insert, pair[1]]
 				};
 				// fx "growl" (n 3): a preset, as n on s "growl"
@@ -163,7 +164,7 @@ SDGFxControl {
 		var control = this, entry = sounds[name], event;
 		if(entry.notNil and: { this.isLibrarySound(name).not } and: { this.library.synthEvents[name].notNil }) {
 			entry[\insert] = insert;
-			entry[\keys] = this.class.plainWordsOf(insert.tidalKeys);
+			entry[\keys] = this.class.plainWordsOf(insert.tidalKeys ++ insert.tidalOldKeys);
 			^this
 		};
 		if(this.isLibrarySound(name)) {
@@ -183,7 +184,7 @@ SDGFxControl {
 			true
 		});
 		this.library.addSynth(name, event);
-		sounds[name] = (insert: insert, keys: this.class.plainWordsOf(insert.tidalKeys), event: event);
+		sounds[name] = (insert: insert, keys: this.class.plainWordsOf(insert.tidalKeys ++ insert.tidalOldKeys), event: event);
 	}
 
 	// ours out of the library, nothing else under the name

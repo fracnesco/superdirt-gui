@@ -386,6 +386,22 @@ SDGInsert {
 		}).select { |key| cls.param(key).notNil }
 	}
 
+	// the old names of tidalKeys (an effect's *renamed, old -> new) that a
+	// pattern may still say: SDGFxControl hears them too, prSequence reads them
+	// as the new. Settings and set take them already
+	tidalOldKeys {
+		var cls, keys, renamed;
+		if(this.canListen.not) { ^[] };
+		cls = unit.class;
+		renamed = cls.tryPerform(\renamed);
+		if(renamed.isNil or: { renamed.isEmpty }) { ^[] };
+		keys = this.tidalKeys;
+		^renamed.keys.asArray.sort.select { |old| keys.includes(renamed[old]) and: { keys.includes(old).not } }
+	}
+
+	// a key as the effect knows it now: an old name gives the new one
+	prCurrentKey { |key| ^unit.class.tryPerform(\currentKey, key) ? key }
+
 	// What an event said, as [key, value, ...], inside the event's bundle: into
 	// the object without a word to its window (SDGFxControl tells that later),
 	// then all of it to the synth in one message, and into the effect's state.
@@ -400,6 +416,7 @@ SDGInsert {
 				settings = cls.presetSettings(names.wrapAt(preset[1].asInteger));
 				settings !? {
 					settings.keysValuesDo { |key, v|
+						key = this.prCurrentKey(key);
 						cls.param(key) !? { |e| cls.prConstrain(e, v) !? { |c| values[key] = c } }
 					}
 				}
@@ -407,7 +424,7 @@ SDGInsert {
 		};
 		pairs.do { |p|
 			if(p[0] != \preset) {
-				cls.param(p[0]) !? { |e| cls.prConstrain(e, this.class.menuValue(e, p[1])) !? { |c| values[e[\key]] = c } }
+				cls.param(this.prCurrentKey(p[0])) !? { |e| cls.prConstrain(e, this.class.menuValue(e, p[1])) !? { |c| values[e[\key]] = c } }
 			}
 		};
 		this.prSet([kinds[kind][\controlName], unit.controls]);
