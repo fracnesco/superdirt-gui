@@ -2350,7 +2350,7 @@ SDGWindow {
 			},
 			MenuAction("edit mapping...", { sdg.midi.edit(address) }).enabled_(m.notNil),
 			MenuAction("remove midi mapping", { sdg.midi.unmap(address) }).enabled_(m.notNil),
-			MenuAction("post its code", { m.asCode.postln }).enabled_(m.notNil)
+			MenuAction("post its code", { sdg.midi.lineOf(m).postln }).enabled_(m.notNil)
 		]);
 		menu.front;
 	}
