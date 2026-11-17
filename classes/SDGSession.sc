@@ -11,7 +11,8 @@
 //
 // A session is a folder of its own, in the user's support directory so that it
 // outlives an update of the quark: session.scd, readable, an orbit at a time,
-// midi.scd, the controller mappings as the code that makes them (SDGMidi),
+// midi.scd, the controller mappings as the code that makes them (SDGMidi;
+// a save without sc-mapper leaves the one there as it is),
 // and one .state file per VST insert, the plugin's state as it hands it over.
 // The state is a file of its own because a plugin's can run to megabytes, which
 // would bury the rest of the text. session.scd is SuperCollider
@@ -180,7 +181,7 @@ SDGSession {
 	// Answers true.
 	prWrite { |argName|
 		var dir = this.class.pathOf(argName), data = this.capture;
-		var count = 0, states = [], text, check, keep;
+		var count = 0, states = [], text, check, keep, written;
 		this.prInsertDataOf(data).do { |d|
 			d[\state] !? { |bytes|
 				count = count + 1;
@@ -192,17 +193,49 @@ SDGSession {
 		check = this.prEvaluate(text);
 		if(check.isKindOf(Event).not) { Error("what would be written does not read back").throw };
 		File.mkdir(dir);
-		states.do { |pair|
-			File.use(dir +/+ pair[0], "wb", { |file| file.write(pair[1]) })
+		// every file under a name of its own first, and only once all of them are
+		// written do they replace the old ones: a write that fails half way (a
+		// full disk) leaves the session as it was, not its text with other states
+		written = states.collect { |pair|
+			this.prWriteAside(dir +/+ pair[0], pair[1], "wb")
 		};
-		File.use(dir +/+ "session.scd", "w", { |file| file.write(text) });
-		// always, so loading it always says what the mappings are, none included
-		File.use(dir +/+ "midi.scd", "w", { |file| file.write(sdg.midi.code) });
+		written = written.add(this.prWriteAside(dir +/+ "session.scd", text, "w"));
+		// always, so loading it always says what the mappings are, none included -
+		// unless the Mapper is not installed: then there is no telling what they
+		// are, and the file there keeps the ones it has
+		if(SDGMidi.hasMapper and: { sdg.midi.notNil }) {
+			written = written.add(this.prWriteAside(dir +/+ "midi.scd", sdg.midi.code, "w"))
+		};
+		written.do { |path| this.prPutInPlace(path) };
 		keep = states.collect(_[0]);
-		(dir +/+ "*.state").pathMatch.do { |old|
-			if(keep.includesEqual(old.basename).not) { File.delete(old) }
+		// the folder's own entries, not a glob of dir: a name like gig[12] is a
+		// pattern there, and would delete another session's states
+		SuperDirtGUI.prFolderEntries(dir).do { |old|
+			var file = old.basename;
+			if(file.endsWith(this.class.asideSuffix)
+				or: { file.endsWith(".state") and: { keep.includesEqual(file).not } }) { File.delete(old) }
 		};
 		^true
+	}
+
+	*asideSuffix { ^".saving" }
+
+	// what goes to path written beside it first; answers path
+	prWriteAside { |path, contents, mode|
+		var aside = path ++ this.class.asideSuffix, size;
+		File.use(aside, mode, { |file| file.write(contents) });
+		size = File.fileSize(aside);
+		if(size != contents.size) { Error("% written short: % of % bytes".format(aside.basename, size, contents.size)).throw };
+		^path
+	}
+
+	// the file written beside path takes its place (there is no rename in sclang)
+	prPutInPlace { |path|
+		var aside = path ++ this.class.asideSuffix;
+		if(File.exists(path)) { File.delete(path) };
+		File.copy(aside, path);	// throws when it cannot
+		if(File.exists(path).not) { Error("% not put in place".format(path.basename)).throw };
+		File.delete(aside);
 	}
 
 	// every insert's Event in a session's data: the orbits', their tracks', the returns'
