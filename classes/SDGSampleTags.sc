@@ -639,10 +639,11 @@ SDGSampleTags {
 		if (file.isOpen.not) { "SDGSampleTags: cannot write %".format(tmp).warn; ^nil };
 		put = { |str| file.write(str); bytes = bytes + str.size };
 		put.("# superdirt-gui sample analysis - delete it to analyse everything again\n");
+		put.(this.prEscapedLine);
 		put.(this.prCountLine(recs.size));
 		recs.keysValuesDo { |p, r|
 			var fields = keys.collect { |k| this.prField(r[k]) };
-			put.(p ++ "\t" ++ fields.join("\t") ++ "\t" ++ (r[\auto] ? []).join(",")
+			put.(this.prEscapePath(p) ++ "\t" ++ fields.join("\t") ++ "\t" ++ (r[\auto] ? []).join(",")
 				++ "\t" ++ (r[\onsets] ? []).collect { |t| (t * 1000).round.asInteger }.join(",") ++ "\n");
 		};
 		file.close;
@@ -652,6 +653,44 @@ SDGSampleTags {
 	// the second header line: how many samples follow, so a file cut on a line
 	// boundary is told from a whole one (files written before it have none)
 	*prCountLine { |n| ^"# samples: %\n".format(n) }
+
+	// A path is the first field of a line, and a file may be called anything: a
+	// tab or a newline in it would cut the line. They are written \t and \n,
+	// a backslash \\ (and a return \r). Files from before say nothing of it and
+	// hold their paths as they are - on Windows full of backslashes - so a
+	// file is read unescaped only when it has this line.
+	*prEscapedLine { ^"# paths: escaped\n" }
+
+	*prIsEscaped { |text| ^text.find("\n" ++ this.prEscapedLine).notNil }
+
+	*prEscapePath { |p|
+		var out;
+		p = p.asString;
+		if (p.any { |c| c == $\\ or: { c == $\t } or: { c == $\n } or: { c == $\r } }.not) { ^p };
+		out = CollStream(String.new(p.size + 8));
+		p.do { |c|
+			out << switch (c, $\\, "\\\\", $\t, "\\t", $\n, "\\n", $\r, "\\r", { c.asString })
+		};
+		^out.contents
+	}
+
+	*prUnescapePath { |s|
+		var out, i = 0, c, next;
+		if (s.includes($\\).not) { ^s };
+		out = CollStream(String.new(s.size));
+		while { i < s.size } {
+			c = s[i];
+			next = s[i + 1];
+			if (c == $\\ and: { next.notNil }) {
+				out << switch (next, $t, "\t", $n, "\n", $r, "\r", $\\, "\\", { "\\" ++ next });
+				i = i + 2;
+			} {
+				out << c;
+				i = i + 1;
+			};
+		};
+		^out.contents
+	}
 
 	// path.tmp over path, once it reads back whole: as many bytes as were
 	// written, the last one a newline
@@ -769,9 +808,10 @@ SDGSampleTags {
 	}
 
 	*readRecords { |path|
-		var out = Dictionary.new, keys = this.recordKeys, text;
+		var out = Dictionary.new, keys = this.recordKeys, text, escaped;
 		if (File.exists(path).not) { ^out };
 		text = File.readAllString(path);
+		escaped = this.prIsEscaped(text);
 		text.split($\n).do { |line|
 			var f, r;
 			if (line.notEmpty and: { line[0] != $# }) {
@@ -781,7 +821,7 @@ SDGSampleTags {
 					keys.do { |k, i| r[k] = this.prParse(k, f[i + 1]) };
 					r[\auto] = f[keys.size + 1].split($,).reject(_.isEmpty).collect(_.asSymbol);
 					r[\onsets] = f[keys.size + 2].split($,).reject(_.isEmpty).collect { |s| s.asInteger / 1000 };
-					out[this.keyOf(f[0])] = r;
+					out[this.keyOf(if (escaped) { this.prUnescapePath(f[0]) } { f[0] })] = r;
 				};
 			};
 		};
@@ -807,10 +847,11 @@ SDGSampleTags {
 		if (file.isOpen.not) { "SDGSampleTags: cannot write %".format(tmp).warn; ^nil };
 		put = { |str| file.write(str); bytes = bytes + str.size };
 		put.("# superdirt-gui tags set by hand: path, added, taken away, bpm, beat offset, key, first seen\n");
+		put.(this.prEscapedLine);
 		put.(this.prCountLine(man.size));
 		man.keys.asArray.sort.do { |p|
 			var m = man[p];
-			put.([p, (m[\add] ? []).join(","), (m[\remove] ? []).join(","),
+			put.([this.prEscapePath(p), (m[\add] ? []).join(","), (m[\remove] ? []).join(","),
 				this.prField(m[\bpm]), this.prField(m[\offset]), this.prField(m[\key]), this.prField(m[\firstSeen])
 			].join("\t") ++ "\n");
 		};
@@ -819,14 +860,16 @@ SDGSampleTags {
 	}
 
 	*readManual { |path|
-		var out = Dictionary.new;
+		var out = Dictionary.new, text, escaped;
 		if (File.exists(path).not) { ^out };
-		File.readAllString(path).split($\n).do { |line|
+		text = File.readAllString(path);
+		escaped = this.prIsEscaped(text);
+		text.split($\n).do { |line|
 			var f;
 			if (line.notEmpty and: { line[0] != $# }) {
 				f = line.split($\t);
 				if (f.size >= 7) {
-					out[this.keyOf(f[0])] = (
+					out[this.keyOf(if (escaped) { this.prUnescapePath(f[0]) } { f[0] })] = (
 						add: f[1].split($,).reject(_.isEmpty).collect(_.asSymbol),
 						remove: f[2].split($,).reject(_.isEmpty).collect(_.asSymbol),
 						bpm: this.prParse(\bpm, f[3]), offset: this.prParse(\offset, f[4]),
