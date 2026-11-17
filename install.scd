@@ -22,12 +22,15 @@
 //   ServerPanel   the server window, frequency scope, level meters and node tree
 //   ParaEQ, Compressor, Insight   the eq, compressor and meter inserts
 //   FxKit and Growl, Tunnel, Smear, Cloud, Stammer, Sympathy, Spiral
-//                 the creative inserts (each pulls FxKit and ParaEQ in)
+//                 the creative inserts (each pulls FxKit in)
 //   Reverbs       four reverb inserts: Hall, Plate, Coil, Shimmer (on FxKit too)
 //   Imager        a stereo imager insert in up to four bands (on FxKit too)
+//   Swirl         chorus, ensemble, flanger, vibrato as one insert (on FxKit too)
+//   Peaks         two peak inserts: Shear, a clipper, and Wall, a true-peak
+//                 limiter (on FxKit too)
 //   Modality-toolkit   MIDI controllers on the mixer (~sdg.midi)
-//   sc-mapper          the mapper behind ~sdg.midi (../sc mapper, or its quark):
-//                      without it there is no controller mapping
+//   Mapper        the mapper behind ~sdg.midi: without it there is no
+//                 controller mapping, from MIDI or to Tidal's cF
 //
 // Not quarks, so not here: VSTPlugin, sc3-plugins and mi-UGens are server
 // plugins you download and copy into the Extensions folder by hand -
@@ -57,13 +60,38 @@ var quarks = [
 	["https://github.com/fracnesco/sc-spiral.git", \Spiral],
 	["https://github.com/fracnesco/sc-reverbs.git", \Hall],		// Hall, Plate, Coil, Shimmer
 	["https://github.com/fracnesco/sc-imager.git", \Imager],
-	["Modality-toolkit", \MKtl]									// MIDI controllers
+	["https://github.com/fracnesco/sc-swirl.git", \Swirl],
+	["https://github.com/fracnesco/sc-peaks.git", \Shear],		// Shear, Wall
+	["Modality-toolkit", \MKtl],								// MIDI controllers
+	["https://github.com/fracnesco/sc-mapper.git", \Mapper]		// what maps them
 ];
 var failed = [], skipped = [], added = [];
+// Until November 2026 FxUnit and the effect widgets lived in sc-eq; now they
+// live in sc-fx-kit. An sc-eq from before then compiles FxUnit itself, and a
+// new effect would pull sc-fx-kit in beside it: every Fx class twice, and the
+// class library stops compiling. Such an sc-eq has FxUnit in its own folder.
+var dirOf = { |cls| cls !? { PathName(cls.filenameSymbol.asString).pathOnly } };
+var oldEq = \FxUnit.asClass.notNil and: { \ParaEQ.asClass.notNil }
+	and: { dirOf.(\FxUnit.asClass) == dirOf.(\ParaEQ.asClass) };
+
+if (oldEq) {
+	if (Quarks.isInstalled("sc-eq")) {
+		"sc-eq is from before November 2026 and holds FxUnit: installing it again".postln;
+		Quarks.uninstall("sc-eq");
+		Quarks.install("https://github.com/fracnesco/sc-eq.git");
+	} {
+		("% is an sc EQ from before November 2026 that still holds FxUnit and the"
+			"\n  effect widgets, which now live in sc-fx-kit. Update it (git pull in"
+			"\n  that folder), recompile, then evaluate this block again."
+			.format(dirOf.(\ParaEQ.asClass))).warn;
+		^nil
+	};
+};
 
 quarks.do { |entry|
 	var q = entry[0], name = q.basename.replace(".git", "");
-	if (entry[1].asClass.notNil) {
+	// the old sc-eq's FxUnit is not sc-fx-kit
+	if (entry[1].asClass.notNil and: { oldEq.not or: { entry[1] != \FxUnit } }) {
 		skipped = skipped.add(name);
 	} {
 		("installing " ++ q).postln;
@@ -111,7 +139,10 @@ var have = { |names| names.every { |n| n.asSymbol.asClass.notNil } };
 	["FxKit inserts", [\Growl, \Tunnel, \Smear, \Cloud, \Stammer, \Sympathy, \Spiral]],
 	["Reverb inserts", [\Hall, \Plate, \Coil, \Shimmer]],
 	["Imager insert", [\Imager]],
+	["Swirl insert", [\Swirl]],
+	["Peaks inserts", [\Shear, \Wall]],
 	["Modality", [\MKtl]],
+	["Mapper", [\Mapper]],
 	["VSTPlugin (plugin)", [\VSTPlugin]],
 	["sc3-plugins (plugin)", [\Greyhole, \JPverb]],
 	["mi-UGens (plugin)", [\MiVerb, \MiClouds, \MiRings, \MiWarps]]
@@ -125,8 +156,8 @@ if (\SuperDirt.asClass.notNil and: { SuperDirt.findMethod(\loadSoundFilesToBank)
 // -------------------------------------------------------------- updating
 // SuperCollider 3.13's Quarks.update always pulls a branch called master, so
 // it fails on the repositories whose branch is main (sc-bus-manager, sc-eq,
-// sc-compressor, supercollider-insight-meter). For those, uninstall and
-// install again:
+// sc-compressor, supercollider-insight-meter, sc-swirl, sc-mapper). For
+// those, uninstall and install again:
 //
 //   Quarks.uninstall("sc-eq"); Quarks.install("https://github.com/fracnesco/sc-eq.git");
 //
@@ -134,4 +165,5 @@ if (\SuperDirt.asClass.notNil and: { SuperDirt.findMethod(\loadSoundFilesToBank)
 //
 // sc-eq and sc-fx-kit go together: until November 2026 FxUnit and the effect
 // widgets lived in sc-eq, and now live in sc-fx-kit. Update both at once, or
-// the class library finds those classes twice (or not at all).
+// the class library finds those classes twice (or not at all). The first
+// block above finds an sc-eq from before the move and installs it again.
