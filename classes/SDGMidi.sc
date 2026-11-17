@@ -245,11 +245,26 @@ SDGMidi {
 	// address SuperDirtGUI's (no \sdg in front)
 	lineOf { |map| ^map.asCode("~sdg.midi", this.prStrip(map.target.address)) }
 
+	// the code made first, written beside the file and moved over it: a failure
+	// leaves the file as it was
 	save { |path|
-		var f = File(path.standardizePath, "w");
-		if (f.isOpen.not) { "SuperDirtGUI: could not write %".format(path).warn; ^false };
-		f.write(this.code);
+		var text, tmp, f;
+		path = path.standardizePath;
+		text = this.code;
+		tmp = path ++ ".writing";
+		f = File(tmp, "w");
+		if (f.isOpen.not) { "SuperDirtGUI: could not write %".format(tmp).warn; ^false };
+		f.write(text);
 		f.close;
+		if (File.fileSize(tmp) != text.size) {
+			"SuperDirtGUI: % came out short; % is as it was".format(tmp, path).warn;
+			File.delete(tmp);
+			^false
+		};
+		if ("mv -f % %".format(tmp.shellQuote, path.shellQuote).systemCmd != 0) {
+			"SuperDirtGUI: could not replace % (the new text is in %)".format(path, tmp).warn;
+			^false
+		};
 		^true
 	}
 
