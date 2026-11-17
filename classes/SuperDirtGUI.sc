@@ -150,7 +150,7 @@ SuperDirtGUI {
 	var tidalLog;			// the SDGTidalLog, made when first asked for
 	var midi;				// the SDGMidi, made when first asked for
 	var sleep;				// the SDGSleep: when orbits sleep, started once the orbits exist
-	var freed = false;		// after free: tags, midi and sleep are never made again
+	var freed = false;		// after free: tags, midi, sleep, sync and tidalLog are never made again
 	var <fxControl;			// the SDGFxControl: inserts played from Tidal, and the lfos' clock
 	var <nodeInfo;			// the SDGNodeInfo: what our nodes are, for ServerPanel's node tree
 	var <expression;		// the SDGExpression: vel, acc, art, expr and the conductor
@@ -2051,10 +2051,18 @@ SuperDirtGUI {
 		^rec.gui
 	}
 
-	// with the faders gone nothing writes to the taps; a take in progress keeps
-	// its files, and goes on writing silence until it is stopped
+	// with the faders gone nothing writes to the taps. A take that reads one of
+	// them is stopped first, so its files are closed with what they have: left
+	// running it would read whatever is given the freed bus number next
 	prFreeTapBusses {
 		var rec = \BusRecorder.asClass;
+		var busses = (dirt.orbits ? []).collect { |orbit| tapBusses !? { tapBusses[orbit] } }.select(_.notNil);
+		if(rec.notNil and: { rec.isRecording } and: {
+			rec.sources.any { |src| src.armed and: { busses.includes(src.bus) } }
+		}) {
+			"SuperDirtGUI: the orbits' taps go - the recording that reads them stops".warn;
+			rec.stop;
+		};
 		(dirt.orbits ? []).do { |orbit|
 			var bus = tapBusses !? { tapBusses.removeAt(orbit) };
 			bus !? {
@@ -2099,11 +2107,11 @@ SuperDirtGUI {
 
 	// ----- sync (see SDGSync): long samples on one tempo and in one key, as Tidal code
 
-	sync { ^sync ?? { sync = SDGSync(this) } }
+	sync { ^sync ?? { if(freed.not) { sync = SDGSync(this) } } }
 
 	// ----- what Tidal sends (see SDGTidalLog): every /dirt/play as a line of text
 
-	tidalLog { ^tidalLog ?? { tidalLog = SDGTidalLog(this) } }
+	tidalLog { ^tidalLog ?? { if(freed.not) { tidalLog = SDGTidalLog(this) } } }
 
 	// ----- controllers (see SDGMidi): Modality's MKtls mapped onto the mixer, and Tidal's cF
 
@@ -2750,10 +2758,11 @@ SuperDirtGUI {
 		if(verbose) { "SuperDirtGUI: global effects will be added once ~dirt.start has made the orbits".postln };
 		fork {
 			var waited = 0;
-			while { dirt.orbits.isNil and: { waited < 120 } } { 0.25.wait; waited = waited + 0.25 };
-			if(dirt.orbits.notNil) { func.value } {
+			while { freed.not and: { dirt.orbits.isNil } and: { waited < 120 } } { 0.25.wait; waited = waited + 0.25 };
+			// a loader freed meanwhile sets nothing up
+			if(freed.not) { if(dirt.orbits.notNil) { func.value } {
 				"SuperDirtGUI: gave up waiting for orbits - run applyGlobalEffects after ~dirt.start".warn
-			}
+			} }
 		}
 	}
 
