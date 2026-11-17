@@ -48,7 +48,10 @@ SDGSync {
 
 	*new { |sdg| ^super.newCopyArgs(sdg).init }
 
-	init { items = List.new }
+	init { items = List.new; CmdPeriod.add(this) }
+
+	// cmd-period has stopped the preview's routines: say so, or isPlaying stays true
+	cmdPeriod { this.stop }
 
 	tags { ^sdg.tags }
 	dirt { ^sdg.dirt }
@@ -369,6 +372,7 @@ SDGSync {
 	}
 
 	free {
+		CmdPeriod.remove(this);
 		this.stop;
 		window !? { |w| { w.close }.defer };
 		window = nil;
