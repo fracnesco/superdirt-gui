@@ -87,8 +87,8 @@ SDGSession {
 		argName = argName.asString;
 		Routine {
 			var ok = false;
-			this.prReadPluginStates;
 			try {
+				this.prReadPluginStates;
 				ok = this.prWrite(argName);
 			} { |err|
 				"SuperDirtGUI: session '%' not saved - %".format(argName, err.errorString).warn;
@@ -286,30 +286,39 @@ SDGSession {
 		if(data.isNil) { ^action.value(false) };
 		busy = true;
 		problems = [];
+		// busy goes back and action is called whatever happens on the way: an error
+		// anywhere in here (the plugin search, a window's \session) would otherwise
+		// leave every later save and load refused as "being saved or loaded"
 		Routine {
-			var ok = false, waited = 0;
-			while { this.prNotReady.notNil and: { waited < 10 } } {
-				0.1.wait;
-				waited = waited + 0.1;
-			};
-			if(this.prNotReady.notNil) {
-				"SuperDirtGUI: session '%' not loaded - %".format(argName, this.prNotReady).warn;
-			} {
-				this.prFindPlugins(data);
-				try {
+			var ok = false, waited = 0, applied = false;
+			try {
+				while { this.prNotReady.notNil and: { waited < 10 } } {
+					0.1.wait;
+					waited = waited + 0.1;
+				};
+				if(this.prNotReady.notNil) {
+					"SuperDirtGUI: session '%' not loaded - %".format(argName, this.prNotReady).warn;
+				} {
+					this.prFindPlugins(data);
+					applied = true;
 					this.prApply(data, this.class.pathOf(argName));
 					// a mapping whose effect is not back yet waits for it
 					sdg.midi.load(this.class.midiPathOf(argName));
 					ok = true;
-				} { |err|
-					"SuperDirtGUI: session '%' stopped half way - %".format(argName, err.errorString).warn;
 				};
+			} { |err|
+				"SuperDirtGUI: session '%' %- %".format(argName,
+					if(applied) { "stopped half way " } { "not loaded " }, err.errorString).warn;
 			};
 			if(ok) {
 				name = argName;
 				windowState = data[\window];
-				sdg.changed(\session, name);
-				this.prWaitForInserts;
+				try {
+					sdg.changed(\session, name);
+					this.prWaitForInserts;
+				} { |err|
+					"SuperDirtGUI: session '%' loaded, but - %".format(argName, err.errorString).warn;
+				};
 				if(problems.notEmpty) {
 					"SuperDirtGUI: session '%' loaded without:\n  %".format(argName, problems.join("\n  ")).warn
 				} {
