@@ -138,6 +138,7 @@ SDGWindow {
 	var librarySignature, libraryPoll;	// what the library looked like at the last refresh, and the routine that compares
 	var <rebuilds = 0;				// how many times the tree was built from scratch (checks read it)
 	var sessionMenu, sessionLoadBtn, <sessionNames, sessionDialog;
+	var smallDialogs;				// the tidal name, preset name and bpm dialogs opened here: closed with the window
 	var trigViews;					// key -> [knob, box], the explorer's speed, amp and pan
 	var expandedBanks, searchCollapsed;	// the banks open in the list, and those closed while a search shows all
 	var explorerColumns, sortKey = \name, sortAscending = true;
@@ -1308,6 +1309,13 @@ SDGWindow {
 		).margins_(8).spacing_(6);
 		win.front;
 		field.focus(true);
+		this.prKeepDialog(win);
+		^win
+	}
+
+	// a small dialog of this window, closed with it (cleanup)
+	prKeepDialog { |win|
+		smallDialogs = (smallDialogs ? []).reject { |w| w.isClosed }.add(win);
 		^win
 	}
 
@@ -3188,9 +3196,9 @@ SDGWindow {
 		bufs = if(selected[\kind] == \bank) { dirt.soundLibrary.buffers[selected[\name]] ? [] } { [this.prSelectedBuffer] };
 		bufs = bufs.reject { |b| b.isNil or: { b.path.isNil } };
 		if(bufs.isEmpty) { ^hints.note("nothing to set a bpm on") };
-		^this.class.bpmDialog(sdg, bufs.collect { |b| [b.path, this.prDuration(b)] },
+		^this.prKeepDialog(this.class.bpmDialog(sdg, bufs.collect { |b| [b.path, this.prDuration(b)] },
 			if(selected[\kind] == \bank) { selected[\name].asString } { nil },
-			Point(window.bounds.left + 200, window.bounds.top + 200))
+			Point(window.bounds.left + 200, window.bounds.top + 200)))
 	}
 
 	// A small window to set a bpm by hand, for one file or several: pairs is
@@ -3790,7 +3798,7 @@ SDGWindow {
 		).margins_(8).spacing_(6);
 		win.front;
 		field.focus(true);
-		^win
+		^this.prKeepDialog(win)
 	}
 
 	prPreviewShowValues {
@@ -4173,5 +4181,9 @@ SDGWindow {
 		sessionDialog = nil;
 		vstWindow !? { |w| if(w.isClosed.not) { w.close } };
 		vstWindow = nil;
+		// the tidal name, preset name and bpm dialogs: they write to sdg, maybe freed
+		// by now. A bpm dialog the sync window opened is its own, and stays
+		smallDialogs.do { |w| if(w.isClosed.not) { w.close } };
+		smallDialogs = nil;
 	}
 }
