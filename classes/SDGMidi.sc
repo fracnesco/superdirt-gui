@@ -37,6 +37,7 @@
 
 SDGMidi {
 	var <sdg, <provider, mapper;
+	var learnModeOn = false;		// this turned the Mapper's learn mode on
 
 	*mapperClass { ^\Mapper.asClass }
 	*modality { ^\MKtl.asClass }
@@ -65,7 +66,10 @@ SDGMidi {
 
 	// the Mapper says something: so does this, to whoever listens here
 	update { |who, what ... args|
-		if (who === mapper) { this.changed(what, *args) };
+		if (who === mapper) {
+			if (what == \learnMode and: { args[0] != true }) { learnModeOn = false };
+			this.changed(what, *args)
+		};
 	}
 
 	// ----------------------------------------------------------- addresses
@@ -196,7 +200,14 @@ SDGMidi {
 	}
 
 	learnMode { ^mapper !? { mapper.learnMode } ? false }
-	learnMode_ { |bool| mapper !? { mapper.learnMode = bool } }
+	learnMode_ { |bool|
+		if (mapper.isNil) { ^this };
+		bool = bool == true;
+		// remembered, so free turns off only a learn mode this turned on
+		if (bool and: { mapper.learnMode.not }) { learnModeOn = true };
+		mapper.learnMode = bool;
+		if (bool.not) { learnModeOn = false };
+	}
 
 	// ------------------------------------------------------------------- Tidal
 
@@ -259,10 +270,12 @@ SDGMidi {
 
 	// ---------------------------------------------------------------------------
 
-	// SuperDirtGUI's mappings go (midi.scd has them); the Mapper's own stay,
-	// and a learn armed for the mixer is cancelled
+	// SuperDirtGUI's mappings go (midi.scd has them); the Mapper's own stay. A
+	// learn mode this turned on goes off, and a learn armed for the mixer
 	free {
 		if (mapper.isNil) { ^this };
+		if (learnModeOn and: { mapper.learnMode }) { mapper.learnMode = false };
+		learnModeOn = false;
 		this.clear;
 		mapper.removeDependant(this);
 		if (mapper.providers[\sdg] === provider) { mapper.unregister(\sdg) };
