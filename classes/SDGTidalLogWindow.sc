@@ -17,6 +17,7 @@ SDGTidalLogWindow {
 	var <log, <window, <hints;
 	var textView, pauseBtn, orbitMenu, filterField, timingCheck, countText;
 	var refreshPending = false, font, monoFont;
+	var startedHere = false;	// listening began with the window, so it ends with it
 
 	*new { |log| ^super.newCopyArgs(log).init }
 
@@ -26,6 +27,8 @@ SDGTidalLogWindow {
 		this.prBuild;
 		log.addDependant(this);
 		CmdPeriod.add(this);
+		// l.start before the window: whoever started it stops it, not the window's close
+		startedHere = log.isListening.not;
 		log.start;
 		this.refresh;
 		window.front;
@@ -121,7 +124,7 @@ SDGTidalLogWindow {
 	prClosed {
 		CmdPeriod.remove(this);
 		log.removeDependant(this);
-		log.stop;
+		if (startedHere) { log.stop };
 		try { windowBounds = window.bounds };
 	}
 }
