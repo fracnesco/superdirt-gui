@@ -21,7 +21,10 @@ is skipped, and the rest works the same.
 | optional quark | Growl, Tunnel, Smear, Cloud, Stammer, Sympathy, Spiral | more kinds of insert | not listed |
 | optional quark | Reverbs (Hall, Plate, Coil, Shimmer) | four reverb inserts: a hall, a plate, a spring, a shimmer | not listed |
 | optional quark | Imager | a stereo imager insert: width, stereoize and recover in up to four bands | not listed |
-| optional quark | Modality-toolkit | MIDI controllers on the mixer (`~sdg.midi`, in development) | no controllers; Tidal `cF` mappings still work |
+| optional quark | Swirl | chorus, ensemble, flanger and vibrato as one insert | not listed |
+| optional quark | Peaks (Shear, Wall) | a clipper and a true-peak limiter insert | not listed |
+| optional quark | Mapper (sc-mapper) | the mappings behind `~sdg.midi`: controllers and Tidal `cF` controls onto the mixer and the inserts | no mappings at all; the **midi** button says so |
+| optional quark | Modality-toolkit | the MIDI controllers the Mapper reads | no controllers; with the Mapper, Tidal `cF` mappings still work |
 | optional plugin | VSTPlugin | VST inserts | the kind is greyed out |
 | optional plugin | sc3-plugins | `sdghole`, `sdgecho`, `sdgjverb`, `sdgroom`, `sdgshimmer` | those five files are skipped, one line each in the post window |
 | optional plugin | mi-UGens | `sdgmiverb`, `sdgclouds`, `sdgrings`, `sdgwarps` | the same |
@@ -168,7 +171,7 @@ evaluate `d1 $ s "sdgkick*4"`. The orbit 0 meter in the window moves.
 
 ### Quarks
 
-[install-quarks.scd](../install-quarks.scd) installs all of them in one block,
+[install.scd](../install.scd) installs all of them in one block,
 then checks what you have. By hand, each is one line, then a recompile. Install
 the ones you want, then recompile once for all of them:
 
@@ -182,11 +185,12 @@ Quarks.install("https://github.com/fracnesco/sc-eq.git");            // ParaEQ (
 Quarks.install("https://github.com/fracnesco/sc-compressor.git");    // Compressor (pulls ParaEQ)
 Quarks.install("https://github.com/fracnesco/supercollider-insight-meter.git");   // Insight
 Quarks.install("Modality-toolkit");                                  // MIDI controllers
+Quarks.install("https://github.com/fracnesco/sc-mapper.git");        // Mapper, what maps them
 thisProcess.recompile;
 ```
 
-The seven creative inserts, the four reverbs and the imager are built on FxKit. Each
-manifest pulls it in:
+The seven creative inserts, the four reverbs, the imager, Swirl and the two peak
+inserts are built on FxKit. Each manifest pulls it in:
 
 ```supercollider
 Quarks.install("https://github.com/fracnesco/sc-growl.git");
@@ -198,18 +202,22 @@ Quarks.install("https://github.com/fracnesco/sc-sympathy.git");
 Quarks.install("https://github.com/fracnesco/sc-spiral.git");
 Quarks.install("https://github.com/fracnesco/sc-reverbs.git");   // Hall, Plate, Coil, Shimmer
 Quarks.install("https://github.com/fracnesco/sc-imager.git");    // Imager
+Quarks.install("https://github.com/fracnesco/sc-swirl.git");     // Swirl
+Quarks.install("https://github.com/fracnesco/sc-peaks.git");     // Shear, Wall
 thisProcess.recompile;
 ```
 
 To update one later, use `Quarks.update("superdirt-gui")` with the quark's
 repository name, then recompile. SuperCollider 3.13's updater always pulls a
 branch called `master`, so it fails on the repositories whose branch is
-`main`: sc-bus-manager, sc-eq, sc-compressor and supercollider-insight-meter.
+`main`: sc-bus-manager, sc-eq, sc-compressor, supercollider-insight-meter,
+sc-swirl and sc-mapper.
 For those, `Quarks.uninstall` and `Quarks.install` again instead.
 
 Update sc-eq and sc-fx-kit together. Until November 2026 `FxUnit`, `FxChain`
 and the effect widgets lived in sc-eq; now they live in sc-fx-kit, and one
-without the other finds those classes twice, or not at all.
+without the other finds those classes twice, or not at all. install.scd
+finds an sc-eq from before the move and installs it again.
 
 ### Plugins
 

@@ -43,9 +43,9 @@ lives in its synth, and a return track, because it belongs to no orbit. See
 | `SDGSync`, `SDGSyncWindow` | long samples on one tempo and in one key, as Tidal code; its window | the samples and the settings, the preview's routines (stopped by `free`) |
 | `SDGHintBar` | the strip along the bottom of both windows | the text |
 | `SampleEditor`, `SampleEdit`, `SampleCutter`, `SampleFeatures` ... | the sample editor and the analysis: the [sc-sample-editor](https://github.com/fracnesco/sc-sample-editor) quark, looked up by name (`SuperDirtGUI.editorClass`, `SDGSampleTags.features`) | the `editorHost` this loader makes (a `SampleEditorDirtHost` with it as owner), set as `SampleEditor.defaultHost` while it runs |
-| `SDGMidi` | controllers on the mixer, through the Modality toolkit, and Tidal's `cF` controls: `~sdg.midi` | the mappings, the controllers they use, what learn is waiting for |
-| `SDGMidiMap`, `SDGMidiTarget` | one element of one controller moving one thing; that thing, by an address that survives rebuilds and sessions | the range, curve, takeover and button mode; nothing |
-| `SDGMidiWindow` | the controllers and the mappings, one at a time in depth | nothing of its own |
+| `SDGMidi` | controllers on the mixer and Tidal's `cF` controls, `~sdg.midi`: a facade over the Mapper of [sc-mapper](https://github.com/fracnesco/sc-mapper), looked up by name, with Modality's MKtls as the controllers | the session's part of the mappings (`midi.scd`); the mappings themselves are the Mapper's |
+| `SDGMidiTarget` | a thing on the mixer a control can move, by an address that survives rebuilds and sessions | nothing |
+| `SDGMapProvider` | the mixer as the Mapper's provider `\sdg`: its targets, an insert's own parameters among them | nothing of its own |
 | `SDGNodeInfo` | what the mixer's synths and busses are, for ServerPanel's node tree (`SPTree.describers`, `busNamers`, `labellers`): `~sdg.nodeInfo`, `~sdg.showNode` | a map node id -> description, made again at most four times a second |
 | `SDGTidalLog`, `SDGTidalLogWindow` | every event Tidal sends, as a line of text, and its window: `~sdg.tidalLog` | the last lines, the filter; an `OSCFunc` of its own while listening |
 

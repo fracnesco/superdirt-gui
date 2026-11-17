@@ -21,7 +21,7 @@ last width, and a session keeps it.
 | the session menu | the saved sessions. Choosing one changes nothing |
 | **load session** | replaces the mixer with the one in the menu |
 | **save session** | asks for a name, and keeps the mixer under it. Over an existing name the button says **replace**. [sessions.md](sessions.md) |
-| **midi** | the MIDI window: controllers, **midi learn** and every mapping ([midi.md](midi.md)). Lit while midi learn is on. Without Modality it still maps Tidal controls |
+| **midi** | the Mapper's window: controllers, **midi learn** and every mapping ([midi.md](midi.md)). Lit while midi learn is on. Needs sc-mapper; without Modality it still maps Tidal controls |
 | **from tidal** | a window with every event Tidal sends, a line each, newest at the top ([below](#from-tidal)) |
 | **bus manager** | BusManager's window; disabled when it is not installed |
 | **recorder** | BusRecorder's window, ready to write a file per orbit and return; disabled when it is not installed |
