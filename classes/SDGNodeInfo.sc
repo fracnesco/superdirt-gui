@@ -23,7 +23,11 @@ SDGNodeInfo {
 
 	*new { |sdg| ^super.newCopyArgs(sdg).init }
 
-	*treeClass { ^\SPTree.asClass }
+	// nil for a ServerPanel from before its tree had describers: the same as none
+	*treeClass {
+		var cls = \SPTree.asClass;
+		^if (cls.notNil and: { cls.respondsTo(\describers) and: { cls.respondsTo(\busNamers) } }) { cls }
+	}
 
 	init {
 		var cls = this.class.treeClass;
