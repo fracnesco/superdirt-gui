@@ -37,6 +37,8 @@ d1 $ s "sdgsine" # pF "sdgshape" 0.8
 
 A 303-like voice: one oscillator, a resonant low pass, and an envelope that opens the filter on each note. Plucks and arpeggios too.
 
+Expression: vel   sdgenv    -0.25..+0.15 acc   sdgaccent 0..+0.9 art   sdgdecay  x0.4..x2 expr  sdgcut    x0.4..x3 expr  sdgq      -0.25..+0.25 expr  sdgenv    -0.2..+0.2
+
 Presets, by n: 0 303, 1 squelch, 2 square, 3 deep rubber, 4 plucky, 5 screamer, 6 open, 7 muted, 8 long decay, 9 slow glide. A pattern's n picks one of them and note plays the pitch: s "sdgacid:1" # note "0 7".
 
 A synth forgets the note before it, so a slide is written as the distance back to that note: after a2, a3 with sdgslide -12 glides up from a2.
@@ -122,6 +124,8 @@ d1 $ slow 2 $ note "a'min7" # s "sdgchoir" # legato 1 # pF "sdgvowel" "<0 3 4>"
 
 A hand clap: noise through a band pass, struck as a few bursts a hand's width apart, the last one longer, with a short room after it. As in the 808 and 909; one burst and a narrow band make a finger snap.
 
+Expression: vel   sdgtone   -0.2..+0.1 vel   sdgcount  x0.5..x1.25 art   sdgtail   x0.3..x1.8 art   sdgdecay  x0.5..x1.6 expr  sdgtone   -0.25..+0.3 expr  sdgspread -0.2..+0.4
+
 Presets, by n: 0 808, 1 909, 2 tight, 3 big room, 4 snap, 5 trap, 6 real hands, 7 crowd, 8 lofi, 9 micro. Note moves the band in semitones; legato or sustain shorten it, like a choke. Every clap is a little different.
 
 **Out:** audio 2 on `out`.
@@ -200,6 +204,8 @@ d1 $ s "sdgcymbal:1" # pF "sdgbloom" "<0 0.5>"
 
 Two-operator FM: electric piano, bells, metal, all from where you put the two numbers. The brightness dies faster than the note.
 
+Expression: vel   sdgindex  x0.4..x1.3 acc   sdgindex  x0.8..x1.3 art   sdgdecay  x0.35..x2 expr  sdgindex  x0.4..x2.2
+
 Presets, by n: 0 e-piano, 1 bell, 2 metal, 3 dx bass, 4 marimba, 5 tubular, 6 soft flute, 7 harsh lead, 8 clav, 9 chorus keys. A pattern's n picks one of them and note plays the pitch: s "sdgfm:1" # note "0 7".
 
 **Out:** audio 2 on `out`.
@@ -255,6 +261,8 @@ d1 $ s "sdgfmdrum:0 sdgfmdrum:2 sdgfmdrum:1 sdgfmdrum:4" # pF "sdgcolor" "0.1 0.
 
 A hi-hat: the 808's six square oscillators, a band pass around 7 kHz and a high pass, through a swing VCA. Closed, pedal and open by decay; noise in place of the squares for the sampled 909 kind.
 
+Expression: vel   sdgtone   -0.25..+0.1 vel   sdgclick  -0.4..+0.3 acc   sdgclick  -0.3..+0.3 art   sdgdecay  x0.4..x3 expr  sdgtone   -0.3..+0.2 expr  sdgbits   0..+0.4
+
 Presets, by n: 0 808 closed, 1 pedal, 2 808 open, 3 909 closed, 4 909 open, 5 606 closed, 6 606 open, 7 shaker, 8 crushed, 9 dark open. Note shifts the squares and half as much the filters. Put closed and open in one cut group and a closed hat chokes the open one:
 
 **Out:** audio 2 on `out`.
@@ -278,6 +286,8 @@ d1 $ s "sdghat:3*16" # gain "1 0.9" # pF "sdgdecay" (range 0.05 0.2 sine)
 [synths/sdgkick.scd](../synths/sdgkick.scd) · played in [16-drums-classic.tidal](../examples/tidal/lessons/16-drums-classic.tidal)
 
 A kick drum: a sine that drops onto its pitch and rings out. sdgcolor goes from the 808, a ringing sine that sags a little as it fades, to the 909, a rounded triangle swept down from three times its pitch; a click on top, drive for the hard ones.
+
+Expression: vel   sdgclick  -0.2..+0.15 vel   sdgtone   -0.2..+0.1 vel   sdgpunch  x0.5..x1.2 acc   sdgdrive  -0.05..+0.15 art   sdgdecay  x0.35..x1.6 expr  sdgtone   -0.25..+0.3 expr  sdgdrive  -0.1..+0.4
 
 Presets, by n: 0 808 long boom, 1 909, 2 606 tight, 3 hard techno, 4 deep sub, 5 linn, 6 gabber, 7 lofi soft, 8 trap 808, 9 minimal click. Note tunes it in semitones from its own pitch; legato or sustain shorten it, like a choke.
 
@@ -452,6 +462,8 @@ d1 $ s "sdgplastic:1 ~ sdgplastic:3 sdgplastic:1" # pF "sdgwobble" "<0.2 0.8>"
 
 A plucked string: a burst of noise rings in a short delay (Karplus-Strong). Guitars, harps, kalimbas, depending on the two knobs.
 
+Expression: vel   sdgbright -0.35..+0.2 vel   sdgdamp   +0.25..-0.1 acc   sdgbright -0.2..+0.2 art   sdgdecay  x0.25..x2 expr  sdgdamp   +0.35..-0.25 expr  sdgbright -0.2..+0.25
+
 Presets, by n: 0 guitar, 1 harp, 2 kalimba, 3 muted, 4 steel, 5 nylon, 6 koto, 7 pizzicato, 8 bass, 9 ringing. A pattern's n picks one of them and note plays the pitch: s "sdgpluck:1" # note "0 7".
 
 A note ends at the end of its sustain whatever is still ringing, so let it have some legato.
@@ -582,6 +594,8 @@ d1 $ s "sdgslam:1" # pF "sdgbend" "<0.3 0.8>" # pF "sdgmetal" 0.6
 
 A snare drum: two tuned shells and a burst of filtered noise, the snares. sdgcolor goes from the 808, clean shells nearly an octave apart, to the 909, shaped shells a fifth apart whose noise holds a moment before it falls.
 
+Expression: vel   sdgtone   -0.2..+0.1 vel   sdgsnap   -0.15..+0.1 vel   sdgpunch  x0.5..x1.3 acc   sdgsnap   -0.2..+0.15 art   sdgdecay  x0.4..x1.8 art   sdgnoise  x0.35..x2 expr  sdgtone   -0.25..+0.3 expr  sdgdrive  -0.1..+0.4
+
 Presets, by n: 0 808, 1 909, 2 tight, 3 piccolo, 4 fat, 5 rimshot crack, 6 brush, 7 trap, 8 lofi dusty, 9 gated 80s. Note tunes the shells and, half as far, the noise; legato or sustain shorten it, like a choke.
 
 **Out:** audio 2 on `out`.
@@ -710,6 +724,8 @@ d1 $ note "a4" # s "sdgsync" # legato 1 # pF "sdgsync" (range 1 6 sine)
 
 A tom, conga or bongo: a tuned skin that starts sharp and settles, as the 808's do, with a stick on top and a breath of noise under the low ones. sdgcolor rounds the sine toward the 909's shaped triangle.
 
+Expression: vel   sdgtone   -0.2..+0.1 vel   sdgclick  -0.15..+0.15 vel   sdgpunch  x0.5..x1.3 art   sdgdecay  x0.35..x1.6 expr  sdgtone   -0.25..+0.3 expr  sdgsnap   -0.1..+0.25
+
 Presets, by n: 0 low tom, 1 mid tom, 2 high tom, 3 conga, 4 bongo, 5 808 deep, 6 909 low, 7 909 high, 8 syndrum, 9 floor tom. Note tunes it in semitones from its own pitch, so one preset plays a whole set of toms.
 
 **Out:** audio 2 on `out`.
@@ -734,13 +750,15 @@ d1 $ n "3 3 4 3" # s "sdgtom" # note "0 0 0 -5"
 
 An effect on one event: it runs behind the sound, in the event's own group, on every event whose parameter is set.
 
-[sdgcomb](#sdgcomb) · [sdgbody](#sdgbody) · [sdgboom](#sdgboom) · [sdgchrome](#sdgchrome) · [sdgdive](#sdgdive) · [sdggated](#sdggated) · [sdglatex](#sdglatex) · [sdgroll](#sdgroll) · [sdgtrans](#sdgtrans)
+[sdgcomb](#sdgcomb) · [sdgbody](#sdgbody) · [sdgboom](#sdgboom) · [sdgchrome](#sdgchrome) · [sdgdive](#sdgdive) · [sdgfilter](#sdgfilter) · [sdggated](#sdggated) · [sdglatex](#sdglatex) · [sdglpg](#sdglpg) · [sdgmouth](#sdgmouth) · [sdgoctave](#sdgoctave) · [sdgroll](#sdgroll) · [sdgscoop](#sdgscoop) · [sdgsympa](#sdgsympa) · [sdgtrans](#sdgtrans) · [sdgunison](#sdgunison) · [sdgvibrato](#sdgvibrato)
 
 ### sdgcomb
 
 [modules/example-module.scd](../modules/example-module.scd)
 
 A module: a comb filter on each event that asks for it.
+
+Category: filter
 
 A module is a function SuperDirt calls for every event whose test passes, after the sound itself has been started. This one adds a comb filter to the event whenever it carries sdgcomb. The SynthDef reads the event's bus (out) and writes back in place, at the orbit's channel count; SuperDirt puts it in the event's group behind the sound, so it hears what the sound made.
 
@@ -762,6 +780,8 @@ d1 $ s "bd*4" # pF "sdgcomb" 0.4 # pF "sdgres" 2
 [modules/sdgbody.scd](../modules/sdgbody.scd)
 
 The hit strikes a body: a drum shell, a bar, a tube or a bell.
+
+Category: resonator
 
 The event's sound goes into a bank of resonators tuned to the modes of a real object, so a clap rings like a tom, a hat like a struck bar. sdgbodytype picks the object: 0 a membrane (a drum's skin), 1 a free bar (marimba, glock), 2 a tube (harmonic, like a string), 3 a bell (hum, prime, tierce, quint, nominal). sdgbodyfreq is its lowest mode, sdgbodydecay how long it rings; higher modes die sooner. The event lasts at least as long as the ring (Ableton's Corpus and the Machinedrum's PI machines do the same).
 
@@ -788,6 +808,8 @@ d1 $ s "sn*2" # pF "sdgbody" 0.7 # pF "sdgbodytype" 3 # pF "sdgbodyfreq" 220 # p
 
 A tuned sub under every hit, like an 808's.
 
+Category: resonator
+
 It listens for the hits in the event's sound and answers each with a sine at sdgboomfreq, as loud as the hit and dying in sdgboomdecay seconds. It starts half an octave up and falls onto its note in 20 ms, which is the thump. A hat gets a kick under it; a break gets a sub on every hit it finds (Ableton's Drum Buss calls this Boom). The event lasts at least as long as the boom.
 
 **In:** audio 2 on `out`.
@@ -811,6 +833,8 @@ d1 $ s "breaks125" # legato 1 # pF "sdgboom" 0.4 # pF "sdgboomfreq" "<55 49>"
 [modules/sdgchrome.scd](../modules/sdgchrome.scd)
 
 Turns a hit to metal: four short combs, wobbling, squashed.
+
+Category: resonator
 
 SOPHIE's metal came from feeding a short hit into short delays with a lot of feedback and then squashing everything. Here four combs ring at sdgchromefreq and at 1.41, 1.73 and 2.24 times it - no two in a harmonic ratio, so it sounds struck, not plucked - their delay times wobble a little, like a chorus, and the sum is driven into a soft clip. sdgchromefb is how long the metal rings; the event lasts at least that long.
 
@@ -836,6 +860,8 @@ d1 $ s "bd*2" # pF "sdgchrome" 0.5 # pF "sdgchromefreq" 90 # pF "sdgchromefb" 0.
 
 The hit dives in pitch, like a record stopped by hand.
 
+Category: pitch
+
 The event's sound goes through a delay that grows longer as it plays, so it is read slower and slower: by sdgdivetime seconds it is sdgdive semitones down, and it stays there, stretched, until the delay is full (half a second). A hat becomes a zap, a kick a tape stop. A delay can only make things later, so a dive only goes down.
 
 **In:** audio 2 on `out`.
@@ -853,11 +879,50 @@ d1 $ s "bd*4" # pF "sdgdive" "0 12" # pF "sdgdivetime" 0.3
 d1 $ s "breaks125" # legato 1 # pF "sdgdive" 36 # pF "sdgdivetime" 1
 ```
 
+### sdgfilter
+
+[modules/sdgfilter.scd](../modules/sdgfilter.scd)
+
+A filter that opens and closes on every note: plucks, squelch, swells.
+
+Category: filter
+
+Each event gets its own filter and its own envelope: the cutoff starts at sdgfiltercut, jumps sdgfilter octaves up (down if negative) in sdgfilteratk, falls back to the sustain level in sdgfilterdec, and closes again in sdgfilterrel at the end of the note. It follows the note: with sdgfilterkey 1 the cutoff moves an octave for every octave played, so a bassline keeps one brightness (the Minimoog's keyboard tracking). sdgfilteraccent is the 303's: a shorter, deeper, louder sweep, and accents close together climb. On a sample the note is what it was recorded at, C5 unless sdgroot says otherwise. With sdgfilterfollow 1 the sound's own loudness opens it instead (an auto-wah): a loop or a sung phrase opens it on every hit, inside one event. Stock lpf, if there, runs first: the two are in series.
+
+**In:** audio 2 on `out`.
+
+**Out:** audio 2 on `out`.
+
+| parameter | range | default | what it does |
+|-----------|-------|---------|--------------|
+| `sdgfilter` | -8 to 8 oct | 4.0 | how far each note opens the filter; 0 holds it at the cutoff |
+| `sdgfiltercut` | 20 to 18000 Hz | 200.0 | the cutoff closed, at note 0 |
+| `sdgfilterq` | 0 to 1 | 0.3 | resonance |
+| `sdgfiltertype` | 0 to 3 | - | 0 ladder low pass, 1 12 dB low pass, 2 band pass, 3 high pass |
+| `sdgfilteratk` | 0.001 to 4 s | 0.003 | how fast it opens |
+| `sdgfilterdec` | 0.005 to 8 s | 0.2 | how fast it falls to the sustain level |
+| `sdgfiltersus` | 0 to 1 | 0.0 | where it stays while the note holds |
+| `sdgfilterrel` | 0.003 to 4 s | 0.05 | how fast it closes at the end of the note |
+| `sdgfilterkey` | 0 to 1.5 | 0.5 | how much it follows the note: 1 is an octave per octave |
+| `sdgfilteraccent` | 0 to 1 | 0.0 | a 303 accent; accents under 0.35 s apart build up |
+| `sdgfilterdrive` | 0 to 1 | 0.0 | saturation before the filter |
+| `sdgfilterfollow` | 0 to 1 | 0.0 | 0 the envelope opens it, 1 the sound's own loudness (auto-wah) |
+| `sdgroot` | -48 to 24 st | - | a sample's own note, 0 is C5 (-36 is C2) |
+
+```haskell
+d1 $ note "a2*8" # s "sdgsub" # pF "sdgfilter" 5 # pF "sdgfilterq" 0.7
+d1 $ n "0 1 2 3" # s "moog" # pF "sdgroot" "-36 -24 -12 -41" # pF "sdgfilter" 4 # pF "sdgfilterdec" 0.12 # pF "sdgfilteraccent" "0 0 1 1"
+d1 $ s "breaks125" # legato 1 # pF "sdgfilter" 4 # pF "sdgfilterfollow" 1 # pF "sdgfilterq" 0.6
+d1 $ note "c'maj7 e'min7" # s "sdgsupersaw" # legato 1 # pF "sdgfilter" 3 # pF "sdgfilteratk" 0.8 # pF "sdgfiltersus" 1
+```
+
 ### sdggated
 
 [modules/sdggated.scd](../modules/sdggated.scd)
 
 Gated reverb: a big room cut off dead after every hit.
+
+Category: reverb
 
 The 80s snare: each hit goes into a dense, bright room, and a gate that the hit opens shuts it sdggatedtime seconds later, in 10 ms. The room is the event's own, so every hit gets its own gate: a long one on the snare and a short one on the toms in one pattern. The event lasts at least as long as the gate is open.
 
@@ -882,6 +947,8 @@ d1 $ s "sdgtom*4" # n "0 1 2 3" # pF "sdggated" 0.5 # pF "sdggatedtime" 0.15
 
 A squelch on every hit: a resonant filter diving with it.
 
+Category: filter
+
 SOPHIE's latex sounds: a low pass with a sharp resonance whose cutoff falls from high to sdglatexfreq in sdglatextime on every hit it finds, driven into a soft clip. Short times (5 to 50 ms) are a rubbery click, longer ones a wet zap; sdglatexfreq is where the resonance lands, so it gives the hit a pitch.
 
 **In:** audio 2 on `out`.
@@ -900,11 +967,101 @@ d1 $ s "hh*8" # pF "sdglatex" 0.8 # pF "sdglatexfreq" "200 400" # pF "sdglatexti
 d1 $ s "cp*4" # pF "sdglatex" 1 # pF "sdglatextime" (range 0.01 0.2 sine)
 ```
 
+### sdglpg
+
+[modules/sdglpg.scd](../modules/sdglpg.scd)
+
+A low-pass gate: any held sound becomes a pluck that darkens as it fades.
+
+Category: filter
+
+Buchla's 292 drove a filter and a VCA with one vactrol, a lamp shining on a photoresistor: struck, it lights at once and fades slowly, slower near the top, so the sound gets quieter and darker together, like a struck bar or a bongo. Here every event strikes it; sdglpgdecay is about how long the pluck is heard. A pad or a drone sample becomes a marimba or a kalimba. With sdglpgsus the gate settles on a quieter, darker level instead of closing, so a pad becomes a pluck that holds. With sdglpgretrig 1 it strikes again on every hit it hears inside the event, so a break or a loop is plucked hit by hit; notes that run into each other (a legato phrase) are too smooth to strike it. A pluck longer than the note is cut with it.
+
+**In:** audio 2 on `out`.
+
+**Out:** audio 2 on `out`.
+
+| parameter | range | default | what it does |
+|-----------|-------|---------|--------------|
+| `sdglpg` | 0 to 1 | 1.0 | how much of the gate against the dry sound |
+| `sdglpgdecay` | 0.03 to 4 s | 0.4 | about how long the pluck is heard |
+| `sdglpgres` | 0 to 1 | 0.2 | resonance of the gate's filter |
+| `sdglpgretrig` | 0 or 1 | 0.0 | 1 strikes again on each hit found in the event |
+| `sdglpgsus` | 0 to 1 | 0.0 | where it settles while the note holds; 0 it dies away |
+
+```haskell
+d1 $ note "c e g b" # s "sdgpad" # legato 1 # pF "sdglpg" 1 # pF "sdglpgdecay" 0.3
+d1 $ note "a2 [~ a2] c3 e2" # s "sdgreese" # pF "sdglpg" 1 # pF "sdglpgdecay" 0.25 # pF "sdglpgres" 0.6
+d1 $ note "<c'maj7 a'min7>" # s "sdgpad" # legato 1 # pF "sdglpg" 1 # pF "sdglpgdecay" 0.2 # pF "sdglpgsus" 0.3
+d1 $ s "breaks125" # legato 1 # pF "sdglpg" 0.8 # pF "sdglpgretrig" 1 # pF "sdglpgdecay" 0.15
+```
+
+### sdgmouth
+
+[modules/sdgmouth.scd](../modules/sdgmouth.scd)
+
+The note says a vowel, and moves to another: a talking bass, a wah per note.
+
+Category: filter requires: Vowel
+
+A mouth is five resonances, the formants, and a vowel is where they sit. Each event goes through a mouth that starts on sdgmouthfrom and moves to sdgmouthto in sdgmouthtime (0 a, 1 e, 2 i, 3 o, 4 u; anything between blends), or, with sdgmouthrate, swings between the two that many times a cycle. Stock vowel holds one vowel for the whole event; the talkbox sound is the move. sdgmouthsize makes the mouth smaller or bigger. It needs a sound rich in harmonics: a saw bass talks, a sine hardly does.
+
+**In:** audio 2 on `out`.
+
+**Out:** audio 2 on `out`.
+
+| parameter | range | default | what it does |
+|-----------|-------|---------|--------------|
+| `sdgmouth` | 0 to 1 | 0.7 | how much of the mouth against the dry sound |
+| `sdgmouthfrom` | 0 to 4 | 0.0 | the vowel at the start: 0 a, 1 e, 2 i, 3 o, 4 u |
+| `sdgmouthto` | 0 to 4 | 3.0 | the vowel it moves to |
+| `sdgmouthtime` | 0.005 to 8 s | 0.3 | how long the move takes |
+| `sdgmouthrate` | 0 to 16 | - | back and forth this many times a cycle; 0 moves once |
+| `sdgmouthsize` | -1 to 1 | 0.0 | a smaller or bigger mouth |
+| `sdgmouthq` | 0 to 1 | 0.5 | how sharp the formants are |
+
+```haskell
+d1 $ note "a2 a2 c3 e2" # s "sdgreese" # pF "sdgmouth" 0.8 # pF "sdgmouthfrom" 3 # pF "sdgmouthto" 0 # pF "sdgmouthtime" 0.2
+d1 $ note "c3*8" # s "sdgacid" # pF "sdgmouth" 0.7 # pF "sdgmouthfrom" "0 2" # pF "sdgmouthto" 4
+d1 $ note "<c'min7 f'min7>" # s "sdgsupersaw" # legato 1 # pF "sdgmouth" 0.6 # pF "sdgmouthrate" 4
+```
+
+### sdgoctave
+
+[modules/sdgoctave.scd](../modules/sdgoctave.scd)
+
+An octave (or two) under the note, and one over: a sub that stays in tune.
+
+Category: pitch
+
+Two ways to make the octave down. A sine locked to the event's note: exact on a synth, and on every note of a chord, since each note is its own event. Or the Boss OC-2's divider, which follows the sound itself: the fundamental is squared up and halved, and the sound is flipped at that rate, so the sub keeps the note's own shape (it wants a single strong note: chords make it stutter). sdgoctavesine picks; when it is not given it is the sine on a synth note or on a sample whose note sdgroot gives, the divider on anything else. A sub under 25 Hz is played an octave higher: under an e2 the sine doubles the note. sdgoctaveup adds the octave above, clean. Any of sdgoctave, sdgoctavedown2 and sdgoctaveup switches the module on; the others are 0.
+
+**In:** audio 2 on `out`.
+
+**Out:** audio 2 on `out`.
+
+| parameter | range | default | what it does |
+|-----------|-------|---------|--------------|
+| `sdgoctave` | 0 to 1 | 0.5 | the octave down |
+| `sdgoctavedown2` | 0 to 1 | 0.0 | two octaves down |
+| `sdgoctaveup` | 0 to 1 | 0.0 | the octave up |
+| `sdgoctavesine` | 0 to 1 | 1.0 | 1 a sine on the note, 0 the divider following the sound |
+| `sdgroot` | -48 to 24 st | - | a sample's own note, 0 is C5 (-36 is C2) |
+
+```haskell
+d1 $ note "a3 ~ c4 e3" # s "sdgacid" # pF "sdgoctave" 0.6
+d1 $ n "1 2" # s "moog" # pF "sdgroot" "-24 -12" # pF "sdgoctave" 0.7
+d1 $ note "<c4 eb4 g4>" # s "sdgsupersaw" # legato 1 # pF "sdgoctave" 0.4 # pF "sdgoctavedown2" 0.3
+d1 $ s "jvbass*4" # n "0 2 4 5" # pF "sdgoctave" 0.5 # pF "sdgoctavesine" 0
+```
+
 ### sdgroll
 
 [modules/sdgroll.scd](../modules/sdgroll.scd)
 
 A roll from one hit: it plays its own start again, faster and faster.
+
+Category: repeat
 
 Autechre fed a drum machine into a delay that retriggered itself. This keeps the first quarter second of the event's sound and plays it again sdgroll times: the first repeat sdgrolltime cycles after the hit, every next gap sdgrollcurve times the last (under 1 the roll speeds up, over 1 it slows down, 1 is a ratchet). Each repeat is a little quieter, and sdgrollpitch moves each one by that many semitones. The event lasts as long as the roll.
 
@@ -925,11 +1082,70 @@ d1 $ s "bd ~ ~ cp" # pF "sdgroll" 3 # pF "sdgrolltime" (1/16) # pF "sdgrollcurve
 d1 $ s "drum:2" # pF "sdgroll" 12 # pF "sdgrollcurve" 0.85 # pF "sdgrollpitch" 1
 ```
 
+### sdgscoop
+
+[modules/sdgscoop.scd](../modules/sdgscoop.scd)
+
+The note bends into its pitch, and can fall off (or rise) at its end.
+
+Category: pitch
+
+Brass and singers rarely hit a note dead on: they scoop up into it, and let it fall at the end of a phrase. Each event starts sdgscoop semitones away and lands on its note in sdgscooptime; its last sdgscoopfalltime seconds bend sdgscoopfall semitones down (a fall) or up (a doit). A pattern of scoops is a slide: sdgscoop "0 -5 0 7" glides into each note from that far. A delay that changes speed does it, so any sound bends, a sample too; the price is time: a scoop from below makes the note a few ms late, a big one tens of ms. For a fall alone, give sdgscoop 0. A deep fall must be short: -12 st up to about 1.4 s, -24 st up to about 0.4 s; longer, it is made shallower to fit.
+
+**In:** audio 2 on `out`.
+
+**Out:** audio 2 on `out`.
+
+| parameter | range | default | what it does |
+|-----------|-------|---------|--------------|
+| `sdgscoop` | -24 to 24 st | -2.0 | where the note starts, below if negative |
+| `sdgscooptime` | 0.005 to 1 s | 0.08 | how long it takes to land |
+| `sdgscoopfall` | -24 to 12 st | 0.0 | where it ends: down a fall, up a doit |
+| `sdgscoopfalltime` | 0.01 to 2 s | 0.15 | how much of the end bends |
+
+```haskell
+d1 $ note "c4 ~ eb4 g4" # s "sdglead" # legato 1 # pF "sdgscoop" (-3) # pF "sdgscooptime" 0.07
+d1 $ s "pad" # legato 1 # pF "sdgscoop" 0 # pF "sdgscoopfall" (-12) # pF "sdgscoopfalltime" 0.4
+d1 $ note "a2 a2 c3 e3" # s "sdgsub" # legato 1 # pF "sdgscoop" "0 0 -3 -4" # pF "sdgscooptime" 0.06
+```
+
+### sdgsympa
+
+[modules/sdgsympa.scd](../modules/sdgsympa.scd)
+
+Strings tuned to every note ring along with it, like a sitar's.
+
+Category: resonator
+
+A sitar has strings nobody plucks: they ring because the played ones are in tune with them. Here each event gets its own strings, tuned to its note and to a chord on it (sdgsympachord: the note, an octave, a fifth, major, minor, a tanpura), so they follow the melody, which a fixed resonator cannot. The event's sound feeds them all the time, and like real strings they answer only what is in tune with them: on a break or a noise they hardly sound. With sdgsympastrike 1 the sound's hits pluck them instead, so a break or a noise turns into plucked notes. The event lasts sdgsympadecay longer, so the strings ring out. On a sample the note is what it was recorded at (C5 unless sdgroot says otherwise); sdgsympanote moves the strings without moving the sample.
+
+**In:** audio 2 on `out`.
+
+**Out:** audio 2 on `out`.
+
+| parameter | range | default | what it does |
+|-----------|-------|---------|--------------|
+| `sdgsympa` | 0 to 1 | 0.4 | how much of the strings against the dry sound |
+| `sdgsympachord` | 0 to 5 | - | 0 note, 1 octave, 2 fifth, 3 major, 4 minor, 5 tanpura |
+| `sdgsympadecay` | 0.05 to 6 s | 1.5 | how long they ring, to -60 dB |
+| `sdgsympabright` | 0 to 1 | 0.5 | dull to bright |
+| `sdgsympastrike` | 0 or 1 | 0.0 | 0 the sound feeds them, 1 its hits pluck them |
+| `sdgsympanote` | -24 to 24 st | - | the strings this far from the note |
+| `sdgroot` | -48 to 24 st | - | a sample's own note, 0 is C5 (-36 is C2) |
+
+```haskell
+d1 $ note "c a f e" # s "sdgpluck" # pF "sdgsympa" 0.5 # pF "sdgsympachord" 5
+d1 $ s "breaks125" # legato 1 # pF "sdgsympa" 0.6 # pF "sdgsympastrike" 1 # pF "sdgsympanote" "<0 3 5>"
+d1 $ note "a2 e2" # s "sdgsub" # legato 1 # pF "sdgsympa" 0.4 # pF "sdgsympachord" 4 # pF "sdgsympadecay" 3
+```
+
 ### sdgtrans
 
 [modules/sdgtrans.scd](../modules/sdgtrans.scd)
 
 A transient designer: more or less attack, more or less body.
+
+Category: dynamics
 
 Two envelope followers on the event's sound, one fast and one slow to rise; where they differ is the attack, and sdgtrans turns it up or down, up to 15 dB either way. Two more, slow and fast to fall, find the body after it, which sdgtransbody turns up or down by up to 18 dB. It listens to the shape, not the level, so a quiet hit gets the same treatment as a loud one (SPL's Transient Designer works this way). On a sample, the body is what was recorded: a dry kick has little to bring up.
 
@@ -946,6 +1162,61 @@ Two envelope followers on the event's sound, one fast and one slow to rise; wher
 d1 $ s "bd*4" # pF "sdgtrans" 1
 d1 $ s "sn*4" # pF "sdgtrans" (-0.8) # pF "sdgtransbody" 0.7
 d1 $ s "breaks125" # pF "sdgtrans" "<1 -1>" # legato 1
+```
+
+### sdgunison
+
+[modules/sdgunison.scd](../modules/sdgunison.scd)
+
+One note becomes many, a few cents apart: a supersaw from any sound.
+
+Category: modulation
+
+Six copies of the event's sound, each held at its own pitch for the whole note, at the spacing Roland's JP-8000 used for its supersaw, three to each side so the sound keeps its place and widens. The copies come from a delay that changes at a steady rate, so nothing is cut into grains; they come in 15 ms after the note, like an ensemble. sdgunison is the mix: 0 dry, 1 the copies loudest. sdgunisonmode 1 is a string ensemble instead: three copies a side, swept by a slow and a fast wave (the Solina's chorus).
+
+**In:** audio 2 on `out`.
+
+**Out:** audio 2 on `out`.
+
+| parameter | range | default | what it does |
+|-----------|-------|---------|--------------|
+| `sdgunison` | 0 to 1 | 0.5 | how much of the copies against the note |
+| `sdgunisondetune` | 0 to 50 cents | 15.0 | how far the outer copy is from the note |
+| `sdgunisonmode` | 0 or 1 | - | 0 spread, held pitches; 1 ensemble, moving |
+| `sdgunisonrate` | 0.05 to 3 Hz | 0.6 | the ensemble's slow sweep |
+
+```haskell
+d1 $ note "c'maj7 a'min7" # s "sdgpad" # legato 1 # pF "sdgunison" 0.6
+d1 $ s "arpy*8" # n (irand 8) # pF "sdgunison" 0.7 # pF "sdgunisondetune" 25
+d1 $ note "<c'min9 f'min9>" # s "sdgstrings" # legato 1 # pF "sdgunison" 0.5 # pF "sdgunisonmode" 1
+```
+
+### sdgvibrato
+
+[modules/sdgvibrato.scd](../modules/sdgvibrato.scd)
+
+Vibrato that waits: long notes sing, short ones stay straight.
+
+Category: modulation
+
+A singer or a violinist starts a note straight and lets the vibrato come in if the note is long; the Juno and the Prophet did the same with an LFO delay. Here each note holds its pitch for sdgvibratodelay seconds, then the vibrato grows to its depth in sdgvibratorise, and its speed wanders a little (sdgvibratodrift). Sixteenths never get there; a held note does. It works on any sound, a sample too: the pitch moves through a delay that swings, so a deep, slow vibrato makes the note late (35 ms at 2 st and 0.5 Hz; under 1 ms at the default). Each note of a chord wobbles on its own.
+
+**In:** audio 2 on `out`.
+
+**Out:** audio 2 on `out`.
+
+| parameter | range | default | what it does |
+|-----------|-------|---------|--------------|
+| `sdgvibrato` | 0 to 2 st | 0.3 | how deep, in semitones each way (down exactly, up a little less) |
+| `sdgvibratorate` | 0.5 to 12 Hz | 5.5 | how fast |
+| `sdgvibratodelay` | 0 to 4 s | 0.25 | how long the note holds straight first |
+| `sdgvibratorise` | 0.01 to 4 s | 0.3 | how long it takes to grow |
+| `sdgvibratodrift` | 0 to 1 | 0.2 | how unevenly the speed wanders |
+
+```haskell
+d1 $ note "e5 ~ ~ g5 a5 ~ ~ ~" # s "sdgsupersaw" # legato 1 # pF "sdgvibrato" 0.4
+d1 $ note "a4*8 a4" # s "sdgsub" # legato 1 # pF "sdgvibrato" 0.3 # pF "sdgvibratodelay" 0.1
+d1 $ s "pad" # legato 1 # pF "sdgvibrato" 0.2 # pF "sdgvibratorate" 4 # pF "sdgvibratodelay" 0.5
 ```
 
 ## Sample players
@@ -1250,6 +1521,8 @@ One per orbit, on a track. `example-global` goes into every orbit by itself; the
 
 A global effect: an echo, one per orbit, always there.
 
+Category: delay
+
 A global effect runs once per orbit for as long as the orbit lives, reading the orbit's dry signal and adding to its effect bus, like SuperDirt's own dirt_delay. The SynthDef is named "global_<name>" ++ the channel count. The gate lets SuperDirt release it, DirtPause puts it to sleep while the orbit is silent and no parameter arrives. AddGlobalEffect registers it, and every orbit gets its own instance, first in the chain.
 
 **In:** audio 2 on `dryBus`.
@@ -1271,9 +1544,13 @@ d1 $ s "bd*4" # pF "sdgspace" 0.5 # pF "sdgtime" 0.375
 
 MiClouds, Mutable Instruments' granular processor: turns what it hears into a texture.
 
+Category: granular
+
 **Needs:** MiClouds (mi-UGens).
 
-**Not built when this page was generated:** the class it needs was not installed, so the defaults below are read from the file's text.
+**In:** audio 2 on `dryBus`.
+
+**Out:** audio 2 on `effectBus`.
 
 | parameter | range | default | what it does |
 |-----------|-------|---------|--------------|
@@ -1297,6 +1574,8 @@ d1 $ s "cp*2" # pF "sdgclouds" 0.6
 [effects/sdgecho.scd](../effects/sdgecho.scd)
 
 Greyhole as a delay: separate echoes that blur and darken as they repeat. The same network with the diffusion nearly off and a small size; each pass wavers a little, like tape.
+
+Category: delay
 
 **Needs:** Greyhole, GreyholeRaw (sc3-plugins).
 
@@ -1322,6 +1601,8 @@ d1 $ s "cp*2" # pF "sdgecho" 0.6
 [effects/sdghole.scd](../effects/sdghole.scd)
 
 Greyhole as a reverb: a big diffuse cloud, slowly moving. Julian Parker's delay network with the diffusion up: the echoes smear into each other.
+
+Category: reverb
 
 **Needs:** Greyhole, GreyholeRaw (sc3-plugins).
 
@@ -1350,6 +1631,8 @@ d1 $ s "cp*2" # pF "sdghole" 0.6
 
 JPverb as a hall: long, smooth, with separate decay for lows, mids and highs.
 
+Category: reverb
+
 **Needs:** JPverb, JPverbRaw (sc3-plugins).
 
 **In:** audio 2 on `dryBus`.
@@ -1377,9 +1660,13 @@ d1 $ s "cp*2" # pF "sdgjverb" 0.6
 
 MiVerb, the reverb of Mutable Instruments' Clouds: bright, grainy, a bit metallic. Time at 1 or more does not die away and drives itself into soft distortion.
 
+Category: reverb
+
 **Needs:** MiVerb (mi-UGens).
 
-**Not built when this page was generated:** the class it needs was not installed, so the defaults below are read from the file's text.
+**In:** audio 2 on `dryBus`.
+
+**Out:** audio 2 on `effectBus`.
 
 | parameter | range | default | what it does |
 |-----------|-------|---------|--------------|
@@ -1400,9 +1687,13 @@ d1 $ s "cp*2" # pF "sdgmiverb" 0.6
 
 MiRings, Mutable Instruments' resonator: whatever comes in rings at a pitch, as a bar or a string.
 
+Category: resonator
+
 **Needs:** MiRings (mi-UGens).
 
-**Not built when this page was generated:** the class it needs was not installed, so the defaults below are read from the file's text.
+**In:** audio 2 on `dryBus`.
+
+**Out:** audio 2 on `effectBus`.
 
 | parameter | range | default | what it does |
 |-----------|-------|---------|--------------|
@@ -1424,6 +1715,8 @@ d1 $ s "cp*2" # pF "sdgrings" 0.6
 [effects/sdgroom.scd](../effects/sdgroom.scd)
 
 JPverb as a small room: short and close, a sense of place more than a tail.
+
+Category: reverb
 
 **Needs:** JPverb, JPverbRaw (sc3-plugins).
 
@@ -1449,6 +1742,8 @@ d1 $ s "cp*2" # pF "sdgroom" 0.6
 
 JPverb with a pitch shifter in its feedback: the tail climbs while it dies.
 
+Category: reverb
+
 **Needs:** JPverb, JPverbRaw (sc3-plugins).
 
 **In:** audio 2 on `dryBus`, audio 2 on `0.0`.
@@ -1473,9 +1768,13 @@ d1 $ s "cp*2" # pF "sdgshimmer" 0.6
 
 MiWarps, Mutable Instruments' meta-modulator: what comes in modulates its internal oscillator. Ring modulation, wavefolding, a vocoder; it sounds only while something comes in.
 
+Category: modulation
+
 **Needs:** MiWarps (mi-UGens).
 
-**Not built when this page was generated:** the class it needs was not installed, so the defaults below are read from the file's text.
+**In:** audio 2 on `dryBus`.
+
+**Out:** audio 2 on `effectBus`.
 
 | parameter | range | default | what it does |
 |-----------|-------|---------|--------------|
