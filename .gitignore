@@ -16,5 +16,9 @@ examples/tidal/functions/local/*
 *.md
 !/README.md
 
+# Tidal files stay local, all but the lessons
+*.tidal
+!/examples/tidal/lessons/*.tidal
+
 # UI snapshots and mock-ups, made while working on the windows
 ui-shots/
