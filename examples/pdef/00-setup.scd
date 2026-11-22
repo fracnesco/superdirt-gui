@@ -6,7 +6,7 @@
 // patterns. Every Tidal word is a key of the event - s "sn:3" # gain 0.9 is
 // \s, \sn, \n, 3, \gain, 0.9 - so what you know of the sounds carries over.
 //
-//   00-setup          this: SuperDirt, the \sdg event type, tempo
+//   00-setup          this: SuperDirt, a check, tempo, a first sound
 //   01-first-beat     Pbind and Pdef, names, rests, durations
 //   02-synths         the synths: presets, notes, scales, chords
 //   03-drum-machine   step grids, accents, swing, choke, fills
@@ -20,7 +20,8 @@
 
 
 // ---- 1. SuperDirt and SuperDirtGUI. Skip this if they are already running
-//         (examples/superdirt-gui-demo.scd makes the same thing).
+//         (examples/superdirt-gui-demo.scd makes the same thing). Wait for
+//         "SuperDirt: listening on port 57120" before going on.
 (
 s.options.numBuffers = 1024 * 256;
 s.options.memSize = 8192 * 32;
@@ -36,9 +37,14 @@ s.waitForBoot {
 };
 )
 
-// ---- 2. the \sdg event type: what lets a Pbind play SuperDirt with the
-//         clock's tempo and Tidal's levels. sdg-event.scd says what it does.
-(~sdg.path +/+ "examples/pdef/sdg-event.scd").load;
+// ---- 2. check that a Pbind can play: both lines should post true. The first
+//         is the \sdg event type, part of SuperDirtGUI: if it is false, update
+//         SuperDirtGUI and recompile (cmd+shift+L) - without it every event is
+//         SuperCollider's plain default note. The second is SuperDirt: if it
+//         is false, block 1 has not finished (or SuperDirtGUI is not made).
+Event.default.eventTypes[\sdg].notNil;
+
+SuperDirtGUI.current.notNil and: { SuperDirtGUI.current.dirt.orbits.notNil };
 
 // ---- 3. the tempo: beats per second. 124 bpm is 124/60; a cycle, Tidal's
 //         unit, is 4 beats here, a bar. Pdef.defaultQuant = 4 starts every
