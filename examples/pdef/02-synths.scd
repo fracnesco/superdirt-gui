@@ -4,7 +4,7 @@
 // Every synth of synths/ is played by its name in \s. As from Tidal, \n picks
 // one of its ten presets and \note plays the pitch: note 0 is middle C, and
 // \octave moves by octaves - octave 5 is the default, 2 is Tidal's a2 octave
-// (\octave, 2, \note, 9 is 55 Hz). docs/library.md lists every synth's knobs.
+// (\octave, 2, \note, 9 is 55 Hz). Each synth's file lists its knobs.
 //
 // A Pbind can also speak in scale degrees: \degree with a \scale (and \root)
 // becomes a note before the event leaves, as in any Pbind.

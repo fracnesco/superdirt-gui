@@ -10,8 +10,7 @@
 -- each let.
 
 -- Numbers are pF, names pS. A word is only heard by the files that have it:
--- docs/library.md lists which synth, player or effect reads each one, with
--- its range.
+-- the header of each synth, player or effect lists its words and their ranges.
 
 :{
 let -- synths (s "sdgacid", s "sdgpad" ...)
@@ -45,7 +44,7 @@ let -- synths (s "sdgacid", s "sdgpad" ...)
     sdgwidth = pF "sdgwidth"
     sdgsync = pF "sdgsync"
     sdgsweep = pF "sdgsweep"
-    -- drum voices (s "sdgkick:1", s "sdghat" ...): the shared words, docs/drums.md
+    -- drum voices (s "sdgkick:1", s "sdghat" ...): the shared words
     sdgfreq = pF "sdgfreq"
     sdgpunch = pF "sdgpunch"
     sdgbend = pF "sdgbend"
@@ -72,7 +71,7 @@ let -- synths (s "sdgacid", s "sdgpad" ...)
     -- modules: an effect on each event that asks for it
     sdgcomb = pF "sdgcomb"
     sdgres = pF "sdgres"
-    -- drum effects (modules too, docs/drum-fx.md)
+    -- drum effects (modules too)
     sdgtrans = pF "sdgtrans"
     sdgtransbody = pF "sdgtransbody"
     sdgboom = pF "sdgboom"
@@ -96,7 +95,7 @@ let -- synths (s "sdgacid", s "sdgpad" ...)
     sdggatedtime = pF "sdggatedtime"
     sdgdive = pF "sdgdive"
     sdgdivetime = pF "sdgdivetime"
-    -- melodic effects (modules too, docs/melodic-fx.md); sdgroot: a sample's own note, 0 is c5
+    -- melodic effects (modules too); sdgroot: a sample's own note, 0 is c5
     sdgroot = pF "sdgroot"
     sdgfilter = pF "sdgfilter"
     sdgfiltercut = pF "sdgfiltercut"
@@ -233,7 +232,7 @@ let -- synths (s "sdgacid", s "sdgpad" ...)
     sdgwarpstimb = pF "sdgwarpstimb"
     sdgwarpsosc = pF "sdgwarpsosc"
     sdgwarpsdrive = pF "sdgwarpsdrive"
-    -- picking samples by their tags (s "sdgany", or a bank): docs/sample-tags.md
+    -- picking samples by their tags (s "sdgany", or a bank)
     sdgtag = pS "sdgtag"
     sdgnot = pS "sdgnot"
     sdgbpm = pF "sdgbpm"

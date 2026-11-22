@@ -40,8 +40,7 @@ table::
 ## code::bpm-unsure:: code::key-unsure:: || a bpm or key the analysis does not trust
 ::
 
-Good guesses, not truths: change what is wrong by hand. The long version, with
-how each is measured, is code::docs/sample-tags.md::.
+Good guesses, not truths: change what is wrong by hand.
 
 subsection:: Where it is kept
 

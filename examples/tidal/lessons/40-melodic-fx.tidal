@@ -3,7 +3,7 @@
 -- Eight modules (modules/) made for basslines, chords, leads and pads, the
 -- partners of the drum effects in file 38. Every note gets its own: each note
 -- of a chord is an event, so each can bend, sweep and wobble by itself.
--- docs/melodic-fx.md says what each does and where it comes from.
+-- Each module's file says what it does and lists its parameters.
 --
 --   sdgfilter  a filter envelope on every note, keytracked, with a 303 accent
 --   sdglpg     a low-pass gate: a held sound becomes a woody pluck

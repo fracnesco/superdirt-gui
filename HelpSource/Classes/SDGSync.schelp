@@ -26,7 +26,7 @@ A loop nearer half or twice the tempo is counted in half or double time. A loop 
 number of beats plays its whole beats only, with code::# end e # speed e::. With link::#-matchKey::, a
 sample tagged code::melodic::, or with a key set by hand, gets a code::speed:: that takes it the rest
 of the way into link::#-key::, less than a tritone either way; link::#-chopsPerBeat:: keeps it on the
-grid. The page code::docs/sync.md:: of the repository explains why each of these is done.
+grid.
 
 It sends code::changed:: with code::\sync:: when a sample or a setting changes, and with
 code::\playing:: when the preview starts or stops. One belongs to each link::Classes/SuperDirtGUI::,

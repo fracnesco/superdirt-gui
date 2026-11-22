@@ -3,7 +3,7 @@
 -- Eight modules (modules/) made for drums, each an effect on the events that
 -- ask for it, like sdgcomb in file 2. They work on samples and on the drum
 -- voices alike, and every hit gets its own: a pattern can give each step a
--- different one. docs/drum-fx.md says what each does and where it comes from.
+-- different one. Each module's file says what it does.
 --
 --   sdgtrans   a transient designer: more or less attack, more or less body
 --   sdgboom    a tuned sub under every hit

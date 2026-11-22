@@ -17,8 +17,6 @@
 //   08-generative     chance, walks, Markov chains, repeatable randomness
 //   09-breaks         slicing a loop: begin/end, unit \c, shuffles, onsets
 //   10-arrangement    a piece in sections: Pseq of Pdefs, Pspawner
-//
-// The README beside this file has the words side by side with Tidal's.
 
 
 // ---- 1. SuperDirt and SuperDirtGUI. Skip this if they are already running

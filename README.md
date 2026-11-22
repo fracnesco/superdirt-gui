@@ -30,8 +30,10 @@ orbits to disk, **DigitDrag** lets the
 number boxes drag by the digit under the pointer, and **ParaEQ**,
 **Compressor**, **Insight** and **VSTPlugin** are the four kinds of insert an
 orbit can have — each is offered in the window only when it is installed.
-[docs/requirements.md](docs/requirements.md) lists every piece, required and
-optional, with how to install it.
+[install.scd](install.scd) installs all the optional quarks, and checks what you
+have; the plugins are downloaded by hand: [sc3-plugins](https://github.com/supercollider/sc3-plugins/releases),
+[mi-UGens](https://github.com/v7b1/mi-UGens/releases) and
+[VSTPlugin](https://git.iem.at/pd/vstplugin/-/releases).
 
 Written for SuperCollider 3.13 on macOS. Nothing in it is platform specific
 apart from the symlink in `install.scd`, which Linux shares and Windows does not.
@@ -134,7 +136,7 @@ hand.
 | `players/` | `~sdg.addSamplePlayer(name, synthFunc, test)`: another way of reading a sample buffer, one SynthDef per sample channel count | the parameter its test looks for: `# pF "sdgwarp" 1` |
 | `effects/` | `SynthDef("global_name" ++ ~dirt.numChannels)` reading the orbit's `dryBus` into its `effectBus`, then `~sdg.addGlobalEffect(\global_name, [\params])` | one of its parameters: `# pF "sdgspace" 0.5` |
 
-[examples/tidal/](examples/tidal/README.md) plays each of them from Tidal. Make
+[examples/tidal/](examples/tidal/) plays each of them from Tidal. Make
 [examples/tidal/BootTidal.hs](examples/tidal/BootTidal.hs) your Boot Tidal Path (Pulsar:
 Settings, Packages, tidalcycles): it loads every file of `functions/` - every
 word, so you write `sdgcomb 0.4` for `pF "sdgcomb" 0.4`, and the extra
@@ -292,7 +294,6 @@ d2 $ s "sdgfm:1" # note "c6 e6 g6"              -- the FM bell
 Select a synth in the window's modules tab to try them: a preview with a knob per parameter, a
 note, the preset menu, play, random, and copy, which puts what you dialed on the clipboard as a
 line of Tidal. save as... keeps it as a preset of your own, on your machine.
-[docs/presets.md](docs/presets.md) lists every preset and how loud it is.
 
 ## The drum machine
 
@@ -324,8 +325,7 @@ cymbals, percussion, effects, and stacked, reversed and crushed hits with four o
 // SuperDirtGUI.loadOwnSamples = false, before SuperDirtGUI(~dirt), leaves them out
 ```
 
-[docs/drums.md](docs/drums.md) has every preset, the shared words, how the levels were measured
-and how to write a drum voice of your own; `examples/tidal/lessons/16-drums-classic.tidal` to
+Each voice's file lists its presets and its words; `examples/tidal/lessons/16-drums-classic.tidal` to
 `19-drums-small-machines.tidal` play each family, and `20-drums-hybrid.tidal` the banks
 and `sdglayer`.
 
@@ -340,7 +340,6 @@ d2 $ s "~ sn" # pF "sdggated" 0.6
 d3 $ s "~ ~ ~ cp" # pF "sdgroll" 6 # pF "sdgrollcurve" 0.8
 ```
 
-[docs/drum-fx.md](docs/drum-fx.md) says how each works and how loud it is;
 `examples/tidal/lessons/38-drum-fx.tidal` plays them all.
 
 Eight more process notes, one event at a time, on samples and synths alike: `sdgfilter` (a filter
@@ -357,14 +356,13 @@ d3 $ n "1 2" # s "moog" # pF "sdgroot" "-24 -12" # pF "sdgoctave" 0.7
 ```
 
 A sample counts as a c5 unless `sdgroot` says the note it is in.
-[docs/melodic-fx.md](docs/melodic-fx.md) says how each works and how loud it is;
 `examples/tidal/lessons/40-melodic-fx.tidal` plays them all.
 
 The insert effects of the sc fx kit family can be played from Tidal too: right
 click one, **listen to tidal**, and its name becomes a sound that moves it,
 `d9 $ s "growl*8" # drive1 "0 24" # tone 2000`, or with a sound,
 `d1 $ s "bd*4" # fx "growl" (mix 0.5)`; their lfos can follow Tidal's cycle.
-[docs/sequencing-inserts.md](docs/sequencing-inserts.md), `lessons/39-insert-fx.tidal`.
+`examples/tidal/lessons/39-insert-fx.tidal` plays them.
 
 ## The window
 
@@ -626,7 +624,7 @@ d3 $ s "sdgany(3,8)" # sdgkey "am" # n (irand 8)
 ```
 
 `sdgany` is the whole library; a bank's name picks inside it. Without an `n`
-the pick is random. See [docs/sample-tags.md](docs/sample-tags.md) and
+the pick is random. See
 [examples/tidal/lessons/21-tags.tidal](examples/tidal/lessons/21-tags.tidal).
 
 ## Sync
@@ -652,7 +650,7 @@ on the grid, read faster or slower, which also moves its pitch. A melodic
 sample gets a `speed` that takes it the rest of the way into the key, and
 `chop` keeps it in time: every piece starts on its own beat. **play** hears
 them together before Tidal does; **copy code** puts the code on the clipboard.
-See [docs/sync.md](docs/sync.md) and
+See
 [examples/tidal/lessons/23-sync.tidal](examples/tidal/lessons/23-sync.tidal).
 
 ## The sample editor
@@ -732,7 +730,7 @@ mouse wheel where it says two fingers.
 | [classes/SDGInsert.sc](classes/SDGInsert.sc) | an insert on an orbit - an eq, a compressor, an insight or a VST plugin - and the target its ParaEQ or Compressor drives |
 | [classes/SDGHintBar.sc](classes/SDGHintBar.sc) | the strip along the bottom of both windows that says what the pointer is over |
 | [classes/SDGNodeInfo.sc](classes/SDGNodeInfo.sc) | tells ServerPanel's node tree what the mixer's synths and busses are |
-| [classes/SDGExpression.sc](classes/SDGExpression.sc) | how a note is played: `vel`, `acc`, `art`, `expr` and the conductor, turned into each sound's level, length and colour ([docs/expression.md](docs/expression.md)) |
+| [classes/SDGExpression.sc](classes/SDGExpression.sc) | how a note is played: `vel`, `acc`, `art`, `expr` and the conductor, turned into each sound's level, length and colour |
 | [synths/example-synth.scd](synths/example-synth.scd) | template for a Tidal synth, `sdgsine` |
 | [synths/sdgacid.scd](synths/sdgacid.scd) | a 303-like voice with a filter envelope, accent and slide, `sdgacid` |
 | [synths/sdgsupersaw.scd](synths/sdgsupersaw.scd) | seven detuned saws, wide, for chords and stabs, `sdgsupersaw` |
@@ -771,21 +769,11 @@ mouse wheel where it says two fingers.
 | [samples/](samples/) | six banks rendered from the drum voices, loaded into the library when `~sdg` is made (`SuperDirtGUI.loadOwnSamples`) |
 | [samples/render.scd](samples/render.scd) | renders those banks, and banks of your own, a block at a time |
 | [HelpSource/Classes/](HelpSource/Classes/) | the help files, cmd/ctrl + d on a class name |
-| [docs/](docs/README.md) | the long version: how it is built, the mixer, the window, every parameter, the drum machine, what SuperDirt does underneath |
 | [examples/superdirt-gui-demo.scd](examples/superdirt-gui-demo.scd) | a startup you can evaluate a block at a time |
-| [examples/tidal/](examples/tidal/README.md) | `BootTidal.hs`, the Tidal boot file, which loads every word and function in `functions/` (and your own in `functions/local/`); `multi target tidal/`, a boot that sends to TouchDesigner too; then `lessons/`, the same from Tidal, a file per thing: the parameter shortcuts, the synth, the module, choosing a player, the warp player, the global effect, your own copies, all of it together; then music: IDM in two manners, acid, arpeggios, stuttery beats, every voice in `synths/`, ten sample readers, samples picked by their tags, the drum machine family by family, effects for drums, pointillistic trance arpeggios after Lorenzo Senni, loops on one tempo with loopAt and chop; then five pieces of nine parts each, meant to play at once - drum and bass, ambient, electro, polyrhythms, big beat |
-| [examples/pdef/](examples/pdef/) | the same sounds sequenced from SuperCollider with Pdefs and no Tidal: an `\sdg` event type that keeps a Pbind's beats, cycles and levels in line with Tidal's, then first beats, synths and scales, a step-grid drum machine, acid with slides, effects and the mixer from code, live changes, polyrhythm and euclid, chance and Markov chains, sliced breaks, a piece in sections; its README sets Tidal and Pbind side by side |
+| [examples/tidal/](examples/tidal/) | `BootTidal.hs`, the Tidal boot file, which loads every word and function in `functions/` (and your own in `functions/local/`); `multi target tidal/`, a boot that sends to TouchDesigner too; then `lessons/`, the same from Tidal, a file per thing: the parameter shortcuts, the synth, the module, choosing a player, the warp player, the global effect, your own copies, all of it together; then music: IDM in two manners, acid, arpeggios, stuttery beats, every voice in `synths/`, ten sample readers, samples picked by their tags, the drum machine family by family, effects for drums, pointillistic trance arpeggios after Lorenzo Senni, loops on one tempo with loopAt and chop; then five pieces of nine parts each, meant to play at once - drum and bass, ambient, electro, polyrhythms, big beat |
+| [examples/pdef/](examples/pdef/) | the same sounds sequenced from SuperCollider with Pdefs and no Tidal: an `\sdg` event type that keeps a Pbind's beats, cycles and levels in line with Tidal's, then first beats, synths and scales, a step-grid drum machine, acid with slides, effects and the mixer from code, live changes, polyrhythm and euclid, chance and Markov chains, sliced breaks, a piece in sections |
 | [install.scd](install.scd) | installs every optional quark (BusManager, BusRecorder, DigitDrag, ServerPanel, the inserts, Modality) in one go, and checks what you have |
 | [superdirt-gui.quark](superdirt-gui.quark) | the quark manifest, named after the repository so `Quarks` can find it |
-
-## More
-
-[docs/](docs/README.md) goes further than this page: [how it is built](docs/architecture.md),
-[the mixer's signal path](docs/the-mixer.md), [every control of the window](docs/the-window.md),
-[every synth, player and effect, parameter by parameter](docs/library.md),
-[presets](docs/presets.md), [the drum machine](docs/drums.md), [drum effects](docs/drum-fx.md), [melodic effects](docs/melodic-fx.md), [writing your own](docs/writing-content.md), [sample players](docs/sample-players.md),
-[the sample editor](docs/sample-editor.md), [tags, bpm and key](docs/sample-tags.md), [sync](docs/sync.md), [sessions](docs/sessions.md),
-[what SuperDirt actually does](docs/superdirt-notes.md) and [how it is tested](docs/testing.md).
 
 ## Issues
 

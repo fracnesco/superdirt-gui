@@ -12,8 +12,7 @@
 --
 -- The words (drive1, tone, feedback ...) are in functions/01-words-fx.hs. n picks a preset; a
 -- menu takes an item's name, or its index as a string ("3"). On a sound,
--- fx "growl" (...) moves the Growl with that sound. docs/sequencing-inserts.md
--- has the rest.
+-- fx "growl" (...) moves the Growl with that sound.
 
 setcps (124/60/4)
 

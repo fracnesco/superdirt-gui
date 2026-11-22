@@ -4,7 +4,7 @@
 // Everything that switches on by a word in Tidal switches on by the same key
 // here: a module (sdgcomb, the drum effects sdgroll, sdgtrans ...), a sample
 // player (sdgwarp, sdgcloud ...), an orbit's global effect (sdgspace, and
-// SuperDirt's own room, delay). docs/library.md lists them all.
+// SuperDirt's own room, delay). The window's modules tab lists them all.
 //
 // One rule a Pbind makes easy to break: a key with the value nil ends the
 // pattern. A word that switches something on cannot be turned off by nil;
@@ -22,7 +22,7 @@ Pdef(\beat, Pbind(
 )).play;
 )
 
-// ---- 2. the drum effects of modules/ (docs/drum-fx.md): the transient
+// ---- 2. the drum effects of modules/: the transient
 //         designer sharpening a snare, a tuned sub under the hats.
 //         A module's word switches it on by being in the event, whatever its
 //         value (sdgboom 0 is a sub at nothing): see block 3 for some events only.

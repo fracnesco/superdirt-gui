@@ -8,9 +8,13 @@ plans/
 # local material kept out of the repository
 ignore/
 
-# your own Tidal code, loaded at boot (examples/tidal/functions/local/README.md)
+# your own Tidal code, loaded at boot
 examples/tidal/functions/local/*
-!examples/tidal/functions/local/README.md
+!examples/tidal/functions/local/.gitkeep
+
+# markdown stays local, all but the README at the top
+*.md
+!/README.md
 
 # UI snapshots and mock-ups, made while working on the windows
 ui-shots/

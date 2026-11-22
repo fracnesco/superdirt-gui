@@ -78,7 +78,7 @@ s.waitForBoot {
 
 // ---- 9. more sample banks: one subfolder per bank, appended to what is loaded.
 //         the drum banks rendered from the drum voices (sdgbd, sdgsd, sdghh, sdgperc,
-//         sdgfx, sdgresamp, docs/drums.md) came in with ~sdg itself
+//         sdgfx, sdgresamp) came in with ~sdg itself
 ~sdg.loadSamples("~/more-samples");
 // ~dirt.postSampleInfo;
 

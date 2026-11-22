@@ -6,8 +6,8 @@
 // from a clone) is left alone, so running it twice is safe.
 //
 // Nothing here is required: without a quark its menu entry is greyed out or
-// its insert kind is not listed, and the rest works the same
-// (docs/requirements.md has the table). Each line is one quark; delete the
+// its insert kind is not listed, and the rest works the same.
+// Each line is one quark; delete the
 // ones you do not want. Each install clones a repository with git, so git
 // has to be on the machine, and a few of them take a moment.
 //
@@ -33,8 +33,11 @@
 //                 controller mapping, from MIDI or to Tidal's cF
 //
 // Not quarks, so not here: VSTPlugin, sc3-plugins and mi-UGens are server
-// plugins you download and copy into the Extensions folder by hand -
-// docs/requirements.md, "Plugins".
+// plugins you download and copy into the Extensions folder by hand:
+// https://git.iem.at/pd/vstplugin/-/releases (the SuperCollider package),
+// https://github.com/supercollider/sc3-plugins/releases and
+// https://github.com/v7b1/mi-UGens/releases. On macOS clear the quarantine flag
+// once, in a terminal: xattr -rd com.apple.quarantine <the folder you copied>
 
 (
 // [where it comes from, a class it defines]: a quark whose class is already
@@ -148,7 +151,7 @@ var have = { |names| names.every { |n| n.asSymbol.asClass.notNil } };
 	["mi-UGens (plugin)", [\MiVerb, \MiClouds, \MiRings, \MiWarps]]
 ].do { |row| "%  %".format(row[0].padRight(26), if (have.(row[1])) { "yes" } { "-" }).postln };
 if (\SuperDirt.asClass.notNil and: { SuperDirt.findMethod(\loadSoundFilesToBank).isNil }) {
-	"SuperDirt is older than October 2025: refresh it (docs/requirements.md)".warn
+	"SuperDirt is older than October 2025: refresh it (README.md, \"Already have SuperDirt?\")".warn
 };
 )
 

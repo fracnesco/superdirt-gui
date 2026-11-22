@@ -2,7 +2,7 @@
 // an editor document: evaluate the blocks one at a time. 00-setup.scd first.
 //
 // The drum voices of synths/ (sdgkick, sdgsnare, sdgclap, sdghat, sdgtom,
-// sdgrim, sdgcowbell, docs/drums.md) programmed the way a drum machine is:
+// sdgrim, sdgcowbell) programmed the way a drum machine is:
 // sixteen steps a bar, one lane per voice. A lane is a Pdef, so each one
 // starts, stops and changes on its own. \n is the preset (sdgkick's 1 is the
 // 909), \note tunes, and every knob is a key.
