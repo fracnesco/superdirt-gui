@@ -30,8 +30,17 @@
 -- the sound only has the audio buffer to cross. Start at 0; if the pictures
 -- trail the sound, try 0.017 (one frame at 60 fps) to 0.05. Up to 0.25.
 --
--- In TouchDesigner: an OSC In DAT on port 10000 (tdPort). The tidal file
--- next to this one has the callback that reads the pairs.
+-- In TouchDesigner: an OSC In DAT on port 10000 (tdPort), and in its
+-- callbacks DAT, onReceiveOSC reads the pairs:
+--
+--   def onReceiveOSC(dat, rowIndex, message, byteData, timeStamp, address, args, peer):
+--       words = dict(zip(args[0::2], args[1::2]))   # td, size, cycle, delta ...
+--       if address == '/tidal/flash':
+--           op('flash').par.value0 = words.get('size', 1)
+--       return
+--
+-- with a Constant CHOP named flash to write into, played by
+-- d1 $ td "flash*4" # pF "size" "1 0.4 0.7 0.4"
 --
 -- This is ../BootTidal.hs with section 1 changed and td added after it: a
 -- change to one of them belongs in the other too. It loads the same

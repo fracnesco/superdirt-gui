@@ -7,7 +7,7 @@ Everything SuperDirtGUI has for TidalCycles, in one folder.
 | [BootTidal.hs](BootTidal.hs) | the boot file: starts Tidal and loads every file of `functions/` - it stays the same, new Tidal code goes in a file of its own |
 | [functions/](functions/) | Haskell BootTidal.hs loads, every `.hs` file in name order: [00-words.hs](functions/00-words.hs) every SuperDirtGUI word (`sdgcomb 0.4` instead of `pF "sdgcomb" 0.4`), [01-words-fx.hs](functions/01-words-fx.hs) the insert effects' words (made by `make-fx-words.scd`), [running.hs](functions/running.hs) changes what a `d` plays in place (`with`, `undo`, `briefly`, `clone`, `shadow` ...), [scenes.hs](functions/scenes.hs) is the crossfader (`scene`, `morph`, `blend`, `xfadeAt`, `sceneIn`, `xf`), [readers.hs](functions/readers.hs) picks a sample player per event (`readers`, `tuned`, `grainy`, `frozen` ...) |
 | [lessons/](lessons/) | a file per thing, from `00-setup.tidal`: the synth, the module, the players, the global effects, the drum machine, tags, sync; then 26 to 34, five pieces of nine parts each |
-| [multi target tidal/](multi%20target%20tidal/) | a boot that sends to TouchDesigner as well as SuperDirt, on time with the sound, and a file that plays both |
+| [multi target tidal/](multi%20target%20tidal/) | a boot that sends to TouchDesigner as well as SuperDirt, on time with the sound; its header has the TouchDesigner callback |
 
 ## Booting
 
