@@ -10,7 +10,7 @@
 --   :script "/path/to/superdirt-gui/examples/tidal/functions/scenes.hs"
 --
 -- A ghci script, not a module: :{ :} around each let. Each function says
--- what it does above it; grooves/01-functions-tour.tidal plays them all.
+-- what it does above it.
 
 import qualified GHC.Exts as E
 

@@ -66,12 +66,6 @@ error; every `d<k>` the block sets must have reached orbit k-1 (a warning only, 
 and every `sdg…` key an event carries must be a control of the synth it reached, or a module's, a player's or a global effect's word.
 That last one is a failure: a parameter that does nothing is a typo, or a word that belongs to another voice.
 
-**The grooves** ([examples/grooves](../examples/grooves/)) by two halves: every block through a real Tidal 1.9.5 with nothing listening, for
-syntax, types and each file's own words; then the events every running pattern produces, read back with `queryArc` after each block and checked
-against [library.md](library.md) - every `s` a synth or a bank, every `sdg…` word a control of the voice it reached or of a player the event asked
-for, a module's or an orbit effect's word, every value in its header's range. The SuperDirt run (the same as for the pieces, twelve orbits, with
-recordings of the end sections) is the other half, when the server is up.
-
 **Content files** are checked in the real folders, since they are found from the class file: a check writes files named `zzchk*.scd` and deletes
 them in a `protect`. It must delete nothing else, and must assert with `includes`, not `==`, on what the folders hold, because your own files live there.
 
