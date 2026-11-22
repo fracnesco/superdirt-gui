@@ -276,6 +276,22 @@ a target's OSC path (`/tidal/{td}`) leaves out every event without that word, fo
 **ghci runs the lines one `:def` macro returns out of order**: three `:script` lines from one macro ran last first. One
 command per call - `examples/tidal/BootTidal.hs` makes one script of one `:script` line a file and runs that, with one command. *Measured 2026-11-06, GHC 9.12.*
 
+**SuperDirt plays every sample as a middle C.** The sample synth reads at `speed * freq / 261.63`, so `note 12`
+doubles the speed, but nothing knows the note the file is in. Dirt-Samples' `moog` bank is named in Tidal's
+numbers (Tidal's a1 is 27.5 Hz): `000_Mighty Moog C2` read 32.5 Hz, `003 ... G1` 24.5 Hz, `001 ... C3` 65.5 Hz.
+The melodic modules take the note from `sdgroot` ([melodic-fx.md](melodic-fx.md)). *Source: SuperDirt's
+`dirt_sample`; the moog files read from disk 2026-11-12.*
+
+**By the time a module runs, `~speed` is the rate the sample is read at.** `DirtEvent:calcTimeSpan`
+makes it speed x cps x the file's length under `unit "c"` (loopAt), and `timescale` stretches
+without changing it; dirt_sample and dirt_stretchsample read at speed x freq / 261.63. So a
+module that wants a sample's pitch multiplies by `~speed` in every case. *Read in SuperDirt's
+source (DirtEvent.sc, core-synths.scd), 2026-11-12.*
+
+**`#` with a chord gives every note every value.** `note "[c5,e5,g5,b5]" # pF "sdgscoop" "[-3,0,-7,0]"` makes 16
+events a cycle, not 4: `#` joins each note with each value that overlaps it. For a value per note, `stack` the
+notes. *Counted with `queryArc` in Tidal 1.9.5, 2026-11-12.*
+
 ## DSP and plugins
 
 **A file that starts on a hit wants its first frame twice over.** Its first spectral-flux frame rises from silence over
@@ -360,3 +376,16 @@ ignores a trigger while it is high; after it falls, `DetectSilence` needs 4 s of
 **Resume only the effects a pattern has used.** An effect no event has set runs on its SynthDef defaults, and
 `dirt_leslie`'s `leslie` is 0.5: resuming every effect of an orbit took a 0.2 peak out at 0.46. `GlobalDirtEffect:set`
 resumes one only when it `alwaysRun`s or the event holds one of its parameters. *Measured 2026-11-08.*
+
+**`MoogFF` peaks hard at its cutoff once its passband is made up.** Its passband falls as the resonance `k` rises,
+so a ladder that keeps its level multiplies by 1 + k; the peak at the cutoff is then +15.3 dB at k 3.0 and
++22.6 dB at k 3.6, the same at 110 Hz and 1 kHz. A resonant sweep over one strong partial jumps by that much:
+`sdgfilter` stops k at 3 and takes up to 8 dB off at full resonance. *Measured 2026-11-12.*
+
+**A delay that changes at a steady rate holds a pitch, and `DelayC` is never shorter than one sample.** Read at a
+delay growing by d seconds every second, a sound plays at 1 - d of its speed (the Doppler effect); `sdgvibrato`,
+`sdgscoop` and `sdgunison` move pitch that way, on samples as on synths. At amount 0 they are therefore one
+sample late, not sample-exact. *Measured 2026-11-12, offline renders against the dry note.*
+
+**A saturation that is always on changes the level.** `tanh(x * g) / sqrt(g)` at drive 0 still took 1.3 dB off a
+loud bass. Blend it in by the drive. *Measured 2026-11-12.*

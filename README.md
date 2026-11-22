@@ -343,6 +343,23 @@ d3 $ s "~ ~ ~ cp" # pF "sdgroll" 6 # pF "sdgrollcurve" 0.8
 [docs/drum-fx.md](docs/drum-fx.md) says how each works and how loud it is;
 `examples/tidal/lessons/38-drum-fx.tidal` plays them all.
 
+Eight more process notes, one event at a time, on samples and synths alike: `sdgfilter` (a filter
+envelope on every note, keytracked, with a 303 accent), `sdglpg` (a low-pass gate: a held sound
+becomes a pluck), `sdgunison` (a supersaw from any sound), `sdgvibrato` (vibrato that waits),
+`sdgscoop` (scoops into the note, falls at its end), `sdgoctave` (a sub that stays in tune),
+`sdgsympa` (strings tuned to each note) and `sdgmouth` (a vowel that moves: a talking bass). Each
+note of a chord is its own event, so each gets its own bend, sweep and vibrato.
+
+```haskell
+d1 $ note "a2*8" # s "sdgsub" # pF "sdgfilter" 5 # pF "sdgfilterq" 0.7
+d2 $ note "c'maj7 ~ e'min7 ~" # s "sdgpad" # legato 1 # pF "sdglpg" 1
+d3 $ n "1 2" # s "moog" # pF "sdgroot" "-24 -12" # pF "sdgoctave" 0.7
+```
+
+A sample counts as a c5 unless `sdgroot` says the note it is in.
+[docs/melodic-fx.md](docs/melodic-fx.md) says how each works and how loud it is;
+`examples/tidal/lessons/40-melodic-fx.tidal` plays them all.
+
 The insert effects of the sc fx kit family can be played from Tidal too: right
 click one, **listen to tidal**, and its name becomes a sound that moves it,
 `d9 $ s "growl*8" # drive1 "0 24" # tone 2000`, or with a sound,
@@ -734,6 +751,7 @@ mouse wheel where it says two fingers.
 | [synths/sdgping.scd](synths/sdgping.scd), [sdgratchet](synths/sdgratchet.scd), [sdgchaos](synths/sdgchaos.scd) | pinged resonators, a roll in one event, chaotic noise percussion |
 | [modules/example-module.scd](modules/example-module.scd) | template for a per-event effect, `sdgcomb` |
 | [modules/sdgtrans.scd](modules/sdgtrans.scd), [sdgboom](modules/sdgboom.scd), [sdgbody](modules/sdgbody.scd), [sdglatex](modules/sdglatex.scd), [sdgchrome](modules/sdgchrome.scd), [sdgroll](modules/sdgroll.scd), [sdggated](modules/sdggated.scd), [sdgdive](modules/sdgdive.scd) | effects for drums, one hit at a time: attack and body, a sub, a resonating body, a squelch, metal, a roll, gated reverb, a tape stop |
+| [modules/sdgfilter.scd](modules/sdgfilter.scd), [sdglpg](modules/sdglpg.scd), [sdgunison](modules/sdgunison.scd), [sdgvibrato](modules/sdgvibrato.scd), [sdgscoop](modules/sdgscoop.scd), [sdgoctave](modules/sdgoctave.scd), [sdgsympa](modules/sdgsympa.scd), [sdgmouth](modules/sdgmouth.scd) | effects for notes, one event at a time: a filter envelope, a low-pass gate, unison, vibrato, scoops and falls, octaves, sympathetic strings, a moving vowel |
 | [players/example-player.scd](players/example-player.scd) | template for a sample player, `sdgwarp` |
 | [players/sdgscan.scd](players/sdgscan.scd) | the sample as an oscillator, `sdgscan` |
 | [players/sdgscratch.scd](players/sdgscratch.scd) | a wobbling read pointer, from tape wow to a scratch, `sdgscratch` |
@@ -765,7 +783,7 @@ mouse wheel where it says two fingers.
 [docs/](docs/README.md) goes further than this page: [how it is built](docs/architecture.md),
 [the mixer's signal path](docs/the-mixer.md), [every control of the window](docs/the-window.md),
 [every synth, player and effect, parameter by parameter](docs/library.md),
-[presets](docs/presets.md), [the drum machine](docs/drums.md), [drum effects](docs/drum-fx.md), [writing your own](docs/writing-content.md), [sample players](docs/sample-players.md),
+[presets](docs/presets.md), [the drum machine](docs/drums.md), [drum effects](docs/drum-fx.md), [melodic effects](docs/melodic-fx.md), [writing your own](docs/writing-content.md), [sample players](docs/sample-players.md),
 [the sample editor](docs/sample-editor.md), [tags, bpm and key](docs/sample-tags.md), [sync](docs/sync.md), [sessions](docs/sessions.md),
 [what SuperDirt actually does](docs/superdirt-notes.md) and [how it is tested](docs/testing.md).
 

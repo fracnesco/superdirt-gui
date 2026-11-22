@@ -99,6 +99,9 @@ it. SuperDirt puts it in the event's group behind the sound, so it hears what th
 **`~sdgres ? 1`, never a bare `~sdgres`:** a nil in a hand-written argument list is sent as int 0,
 not dropped, so a key the event lacks would set your control to 0.
 
+A module that needs the note's pitch (a filter that follows it, a sub under it) copies the pitch
+helper of the melodic effects: [melodic-fx.md](melodic-fx.md#writing-one-like-these).
+
 ## A sample player
 
 A page of its own: [sample-players.md](sample-players.md).
