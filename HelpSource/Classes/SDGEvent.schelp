@@ -1,0 +1,42 @@
+TITLE:: SDGEvent
+summary:: the \sdg event type: SuperDirt played from a Pbind
+categories:: Libraries>SuperDirtGUI
+related:: Classes/SuperDirtGUI, Classes/Pbind, Classes/Pdef
+
+DESCRIPTION::
+A link::Classes/Pbind:: with code::\type, \sdg:: plays SuperDirt. Every key is a Tidal word with the same meaning: code::\s::, code::\n::, code::\note::, code::\gain::, code::\pan::, code::\orbit::, code::\legato::, code::\sdgcomb:: ...
+
+The type is there as soon as the class library is compiled, with nothing to load. An event whose type SuperCollider does not know is played as a plain note on the default synth, without an error: a Pbind that plays notes instead of its sounds means this class is missing (update SuperDirtGUI and recompile).
+
+code::
+// SuperDirt and SuperDirtGUI running
+TempoClock.default.tempo = 124/60;
+Pdef(\kick, Pbind(\type, \sdg, \s, \sdgkick, \n, 1, \dur, 1)).play;
+Pdef(\keys, Pbind(\type, \sdg, \s, \sdgpluck, \orbit, 2,
+	\scale, Scale.minor, \root, 9, \octave, 4,
+	\degree, Pseq([0, 2, 4, 6], inf), \dur, 0.25)).play;
+
+Pdef.all.do(_.stop);
+::
+
+It is SuperDirt's code::\dirt:: event type with these differences:
+
+list::
+## strong::time:: - a step is its beats over the clock's tempo, in seconds (code::\dirt:: takes beats for seconds), so code::\legato:: is a part of the step;
+## strong::cycles:: - code::\cps:: is the tempo over code::\beatsPerCycle:: (4), unless the event says otherwise;
+## strong::level:: - code::\amp:: is 0.4, SuperDirt's own, where code::\dirt:: sends link::Classes/Event::'s 0.1; use code::\gain::;
+## strong::pitch:: - code::\degree::, code::\scale::, code::\root::, code::\mtranspose:: become a code::\note::;
+## strong::timing:: - code::\timingOffset:: (beats) and code::\lag:: (seconds) move an event late.
+::
+
+The SuperDirt that plays is code::\dirt:: in the event, else the last link::Classes/SuperDirtGUI::'s, else code::SuperDirt.default::, else code::~dirt::.
+
+The folder examples/pdef sequences the whole library this way.
+
+CLASSMETHODS::
+
+METHOD:: dirtFor
+The SuperDirt an event would play. Throws an Error that says what is missing when there is none, or when it has not been started.
+ARGUMENT:: event
+An link::Classes/Event::.
+RETURNS:: a SuperDirt
