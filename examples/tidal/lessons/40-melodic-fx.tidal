@@ -1,0 +1,159 @@
+-- SuperDirtGUI from Tidal - 40: effects for notes, one event at a time
+--
+-- Eight modules (modules/) made for basslines, chords, leads and pads, the
+-- partners of the drum effects in file 38. Every note gets its own: each note
+-- of a chord is an event, so each can bend, sweep and wobble by itself.
+-- docs/melodic-fx.md says what each does and where it comes from.
+--
+--   sdgfilter  a filter envelope on every note, keytracked, with a 303 accent
+--   sdglpg     a low-pass gate: a held sound becomes a woody pluck
+--   sdgunison  one note becomes six, a few cents apart, or an ensemble
+--   sdgvibrato vibrato that waits: long notes sing, short ones stay straight
+--   sdgscoop   the note bends into its pitch, and can fall off at its end
+--   sdgoctave  a sub an octave (or two) down, and one up
+--   sdgsympa   strings tuned to every note ring along with it
+--   sdgmouth   a vowel that moves inside the note: a talking bass
+--
+-- unison, vibrato, scoop and sympa have a tail: they make the event longer and
+-- cut a sample off at its own end, so it does not start again.
+--
+-- The pitch of a sample: SuperDirt takes every file for a middle C (c5). Tell
+-- the modules the note a file is in with sdgroot (0 is c5, -36 is c2): the
+-- filter's keytracking, the octave and the strings follow it. The synths
+-- always know their note.
+
+setcps (120/60/4)
+
+let sdgroot = pF "sdgroot"
+    sdgfilter = pF "sdgfilter"
+    sdgfiltercut = pF "sdgfiltercut"
+    sdgfilterq = pF "sdgfilterq"
+    sdgfiltertype = pF "sdgfiltertype"
+    sdgfilteratk = pF "sdgfilteratk"
+    sdgfilterdec = pF "sdgfilterdec"
+    sdgfiltersus = pF "sdgfiltersus"
+    sdgfilterrel = pF "sdgfilterrel"
+    sdgfilterkey = pF "sdgfilterkey"
+    sdgfilteraccent = pF "sdgfilteraccent"
+    sdgfilterdrive = pF "sdgfilterdrive"
+    sdgfilterfollow = pF "sdgfilterfollow"
+    sdglpg = pF "sdglpg"
+    sdglpgdecay = pF "sdglpgdecay"
+    sdglpgres = pF "sdglpgres"
+    sdglpgretrig = pF "sdglpgretrig"
+    sdglpgsus = pF "sdglpgsus"
+    sdgunison = pF "sdgunison"
+    sdgunisondetune = pF "sdgunisondetune"
+    sdgunisonmode = pF "sdgunisonmode"
+    sdgunisonrate = pF "sdgunisonrate"
+    sdgvibrato = pF "sdgvibrato"
+    sdgvibratorate = pF "sdgvibratorate"
+    sdgvibratodelay = pF "sdgvibratodelay"
+    sdgvibratorise = pF "sdgvibratorise"
+    sdgvibratodrift = pF "sdgvibratodrift"
+    sdgscoop = pF "sdgscoop"
+    sdgscooptime = pF "sdgscooptime"
+    sdgscoopfall = pF "sdgscoopfall"
+    sdgscoopfalltime = pF "sdgscoopfalltime"
+    sdgoctave = pF "sdgoctave"
+    sdgoctavedown2 = pF "sdgoctavedown2"
+    sdgoctaveup = pF "sdgoctaveup"
+    sdgoctavesine = pF "sdgoctavesine"
+    sdgsympa = pF "sdgsympa"
+    sdgsympachord = pF "sdgsympachord"
+    sdgsympadecay = pF "sdgsympadecay"
+    sdgsympabright = pF "sdgsympabright"
+    sdgsympastrike = pF "sdgsympastrike"
+    sdgsympanote = pF "sdgsympanote"
+    sdgmouth = pF "sdgmouth"
+    sdgmouthfrom = pF "sdgmouthfrom"
+    sdgmouthto = pF "sdgmouthto"
+    sdgmouthtime = pF "sdgmouthtime"
+    sdgmouthrate = pF "sdgmouthrate"
+    sdgmouthsize = pF "sdgmouthsize"
+    sdgmouthq = pF "sdgmouthq"
+
+-- 1. sdgfilter on a sample: the moog bank's first file is a c2, so sdgroot -36.
+-- Every note opens the filter and closes it again; with sdgfilterkey 0 the high
+-- notes sound duller than the low ones, with 1 they keep one brightness
+d1 $ note "0 12 7 3" # s "moog" # n 0 # legato 1 # sdgroot (-36) # sdgfilter 4 # sdgfilterdec 0.15 # sdgfilterkey "<0 1>"
+
+-- the moog bank is c2, c3, c4, g1 ...: one root per file, not one per bank
+d1 $ n "0 1 2 3" # s "moog" # legato 1 # sdgroot "-36 -24 -12 -41" # sdgfilter 4 # sdgfilterdec 0.12
+
+-- 1b. on a break the filter follows the sound itself: it opens on every hit
+d1 $ s "breaks125" # legato 1 # sdgfilter 4 # sdgfilterfollow 1 # sdgfilterq 0.6
+
+-- 2. a 303 line: accents close together climb, as on the real one
+d1 $ note "a2 a2 [~ a2] c3 a2 [a2 e3] ~ g2" # s "sdgsub" # sdgfilter 5 # sdgfilterq 0.7 # sdgfilterdrive 0.3 # sdgfilteraccent "0 1 0 1 1 0 0 1"
+
+-- 3. a pad that swells: a slow attack and a sustain that stays open
+d1 $ note "<c'maj7 a'min7>" # s "sdgpad" # legato 1 # sdgfilter 3 # sdgfilteratk 0.8 # sdgfiltersus 0.6 # sdgfiltercut 300
+
+-- 4. sdglpg: chords become a marimba
+d1 $ note "c'maj7 ~ e'min7 [~ a'min7]" # s "sdgpad" # legato 1 # sdglpg 1 # sdglpgdecay 0.3
+
+-- the gate settles on a quieter, darker level instead of closing: a pluck that holds
+d1 $ note "<c'maj7 a'min7>" # s "sdgpad" # legato 1 # sdglpg 1 # sdglpgdecay 0.2 # sdglpgsus 0.3
+
+-- 5. sdglpgretrig: one event plays the whole break, and the gate is struck
+-- again at every hit it hears in it (notes that run into each other, as in a
+-- legato phrase, are too smooth to strike it)
+d1 $ s "breaks125" # legato 1 # sdglpg 0.8 # sdglpgretrig 1 # sdglpgdecay 0.15
+
+-- 6. sdgunison: a supersaw from any sound, here the arpy
+d1 $ s "arpy*8" # n (irand 8) # sdgunison 0.7 # sdgunisondetune 25
+
+-- and on chords: spread (held pitches), then the ensemble (moving), a cycle each
+d1 $ note "<c'min9 f'min9>" # s "sdgstrings" # legato 1 # sdgunison 0.6 # sdgunisonmode "<0 1>"
+
+-- 7. sdgvibrato on a lead: the 16ths stay straight, the long notes sing
+d1 $ note "e5 g5 a5 b5 [d6 ~ ~ ~] ~ [b5 ~ a5 ~] ~" # s "sdgsupersaw" # legato 1 # sdgvibrato 0.4 # sdgvibratodelay 0.2
+
+-- 8. sdgscoop: brass scoops into each note
+d1 $ note "c4 ~ eb4 g4" # s "sdglead" # legato 1 # sdgscoop (-3) # sdgscooptime 0.07
+
+-- a fall at the end of every phrase: the last note drops an octave
+d1 $ note "c4 eb4 g4 bb4" # s "sdglead" # legato 1 # sdgscoop 0 # sdgscoopfall "0 0 0 -12" # sdgscoopfalltime 0.3
+
+-- a pattern of scoops is a slide: each note glides in from that far
+d1 $ note "a2 a2 c3 e3" # s "sdgsub" # legato 1 # sdgscoop "0 -12 -3 -4" # sdgscooptime 0.06
+
+-- 9. sdgoctave: a sine an octave under every note of a chord
+d1 $ note ("<c'maj e'min>" - 12) # s "sdgsupersaw" # legato 1 # sdgoctave 0.5
+
+-- the divider follows the sample itself (keep basses at a3-a2: under that its
+-- sub falls below 25 Hz and the high pass takes it away)
+d2 $ s "jvbass*4" # n "0 2 4 5" # sdgoctave 0.5 # sdgoctavesine 0
+
+d2 silence
+
+-- 10. sdgsympa: a tanpura of strings under a drone, ringing on after each note
+d1 $ note "<c3 g2>" # s "sdgpluck" # sdgsympa 0.5 # sdgsympachord 5 # sdgsympadecay 3
+
+-- on a break the strings barely sound: they answer only what is in tune with them
+d1 $ s "breaks125" # legato 1 # sdgsympa 0.6
+
+-- so strike them: every hit plucks them, tuned to a melody
+d1 $ s "breaks125" # legato 1 # sdgsympa 0.6 # sdgsympastrike 1 # sdgsympanote "<0 3 5 -2>"
+
+-- 11. sdgmouth: a reese that talks, o to a
+d1 $ note "a2 a2 c3 e2" # s "sdgreese" # sdgmouth 0.8 # sdgmouthfrom 3 # sdgmouthto 0 # sdgmouthtime 0.2
+
+-- a wah: back and forth four times a cycle, whatever the note
+d1 $ note "<c'min7 f'min7>" # s "sdgsupersaw" # legato 1 # sdgmouth 0.6 # sdgmouthrate 4
+
+-- 12. MPE for Tidal: one chord, each note with its own scoop and its own vibrato.
+-- a stack, not "[c5,e5,g5,b5]" # sdgscoop "[-3,0,-7,0]": # would give every note all four
+d1 $ stack [note "c5" # sdgscoop (-3),
+            note "e5" # sdgvibrato 0.5,
+            note "g5" # sdgscoop (-7),
+            note "b5" # sdgvibrato 0.2]
+   # s "sdgsupersaw" # legato 1 # sdgvibratodelay 0
+
+-- 13. together, on two orbits
+do
+  d1 $ note "a2 [~ a2] c3 [e2 g2]" # s "sdgsub" # sdgfilter 4 # sdgfilterq 0.6 # sdgfilteraccent "1 0 1 0" # sdgoctave 0.3 # sdgscoop "0 0 -2 0"
+  d2 $ note "<a'min9 f'maj7>" # s "sdgpad" # legato 1 # gain 0.9 # sdgunison 0.5 # sdgsympa 0.3 # sdgsympachord 3 # sdgvibrato 0.15
+
+hush
