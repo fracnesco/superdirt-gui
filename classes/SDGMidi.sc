@@ -38,6 +38,7 @@
 SDGMidi {
 	var <sdg, <provider, mapper;
 	var learnModeOn = false;		// this turned the Mapper's learn mode on
+	var claimed;					// Tidal addresses mapped here, for a Mapper from before it kept claims
 
 	*mapperClass { ^\Mapper.asClass }
 	*modality { ^\MKtl.asClass }
@@ -61,6 +62,7 @@ SDGMidi {
 			^this
 		};
 		mapper = cl.default;
+		claimed = List.new;
 		provider = SDGMapProvider(sdg);
 		mapper.register(\sdg, provider);
 		mapper.addDependant(this);
@@ -96,12 +98,33 @@ SDGMidi {
 	prMineAddress { |address|
 		^switch(address[0],
 			\sdg, { true },
-			\tidal, { mapper.notNil and: { mapper.claimOf(address) == \sdg } },
+			\tidal, { mapper.notNil and: { this.prIsClaimed(address) } },
 			{ false })
 	}
 
 	// a Tidal control mapped from here: saved in midi.scd, so the Mapper's file leaves it out
-	prClaim { |address| if (address[0] == \tidal) { mapper.claim(address, \sdg) } }
+	prClaim { |address|
+		if (address[0] != \tidal) { ^this };
+		if (this.prMapperClaims) { ^mapper.claim(address, \sdg) };
+		if (claimed.includesEqual(address).not) { claimed.add(address) };
+	}
+
+	// a Mapper from before it kept claims: its file holds the Tidal mappings made
+	// here too, and which ones they are is known only while this runs
+	prMapperClaims { ^mapper.respondsTo(\claimsOf) }
+
+	prIsClaimed { |address|
+		^if (this.prMapperClaims) { mapper.claimOf(address) == \sdg } { claimed.includesEqual(address) }
+	}
+
+	prUnclaimAll {
+		var tidal = if (this.prMapperClaims) { mapper.claimsOf(\sdg) } { claimed };
+		tidal.copy.do { |a|
+			mapper.unmap(a);
+			if (this.prMapperClaims) { mapper.unclaim(a) };
+		};
+		claimed = List.new;
+	}
 
 	// ------------------------------------------------------------ controllers
 
@@ -155,12 +178,10 @@ SDGMidi {
 	// controllers stay - other things may be mapped on them - and so do the
 	// Tidal mappings made in the Mapper's own window or file
 	clear {
-		var tidal;
 		if (mapper.isNil) { ^this };
 		this.cancelLearn;
 		mapper.clearProvider(\sdg);
-		tidal = mapper.claimsOf(\sdg);
-		tidal.do { |a| mapper.unmap(a); mapper.unclaim(a) };
+		this.prUnclaimAll;
 	}
 
 	mapFor { |address| ^mapper !? { mapper.mapFor(this.prAddr(address)) } }
