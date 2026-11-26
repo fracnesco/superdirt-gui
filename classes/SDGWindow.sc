@@ -3707,7 +3707,11 @@ SDGWindow {
 			"the file, open in the IDE - save it and it is read again");
 		newBtn = this.prButton("new...", 50, { this.newFileDialog(kind, entry[\name]) },
 			"a new % file: a copy of this one under a name you give; it opens in the IDE".format(SuperDirtGUI.kindLabel(kind)));
-		items = items.add(HLayout(title, kindText, nil, editBtn, newBtn).spacing_(6));
+		// a synth's own window: explore it, make presets (SDGSynthWindow, needs sc-fx-kit)
+		items = items.add(HLayout(*([title, kindText, nil] ++ if(kind == \synths and: { entry[\name].notNil }) {
+			[this.prButton("window...", 70, { this.openSynthWindow(entry[\name]) },
+				"its own window: a display of what the knobs do, macros, morph, vary, presets - to explore it and save new ones")]
+		} { [] } ++ [editBtn, newBtn])).spacing_(6));
 		items = items.add(hints.attach(StaticText().string_(fileStatus ? "").font_(smallFont)
 			.stringColor_(if(entry[\failed]) { colWarn } { colDim }), "the file the name came from"));
 		items = items.add(this.prWrapped(if(notes[\description].isEmpty) { "no description in the file" } { notes[\description] }, width, font, colText));
@@ -4262,6 +4266,16 @@ SDGWindow {
 		)
 	}
 
+	// a synth's own window (SDGSynthWindow); says why when there is none
+	openSynthWindow { |synth|
+		var w;
+		if(synth.isNil) { ^hints.note("pick a synth first") };
+		if(SDGSynthWindow.isAvailable.not) { ^hints.note("the synth windows need sc-fx-kit - install.scd lists it") };
+		w = SDGSynthWindow.open(sdg, synth);
+		if(w.isNil) { hints.note("% has no window - the post window says why".format(synth)) };
+		^w
+	}
+
 	// Open the file a name of the modules tab came from - the name given, or the
 	// one selected in the kind's list - as a document (openCode).
 	editFile { |kind, name|
@@ -4385,6 +4399,8 @@ SDGWindow {
 		menu = Menu(
 			MenuAction(entry !? { (entry[\name] ?? { path.basename }).asString } ? "nothing selected").enabled_(false),
 			MenuAction.separator,
+			MenuAction("open its window...", { this.openSynthWindow(entry[\name]) })
+				.enabled_(kind == \synths and: { entry.notNil } and: { entry[\name].notNil }),
 			MenuAction("edit...", { this.editFile(kind) }).enabled_(here),
 			MenuAction("new % from it...".format(label), { this.newFileDialog(kind, entry[\name]) })
 				.enabled_(here and: { entry[\name].notNil }),

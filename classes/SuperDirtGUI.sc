@@ -2375,6 +2375,8 @@ SuperDirtGUI {
 		globalEffectSpecs = [];
 		controlWindow !? { |w| { w.close }.defer };
 		controlWindow = nil;
+		// the synth windows play this loader's synths
+		SDGSynthWindow.all.values.select { |w| w.sdg === this }.do { |w| { w.close }.defer };
 		// the settings window would send to a freed loader
 		SDGSettingsWindow.current !? { |w| if(w.sdg === this) { { w.close }.defer } };
 		if(current === this) { current = nil };
