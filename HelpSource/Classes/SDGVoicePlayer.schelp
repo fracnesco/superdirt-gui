@@ -39,6 +39,8 @@ METHOD:: presetNames
 METHOD:: presetValues
 ARGUMENT:: i
 METHOD:: hasOwnPresets
+METHOD:: presetLength
+ARGUMENT:: i
 METHOD:: savePreset
 ARGUMENT:: str
 ARGUMENT:: values

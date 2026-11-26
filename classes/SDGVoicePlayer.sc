@@ -21,7 +21,12 @@ SDGVoicePlayer {
 	title { ^name.asString }
 	desc { ^SynthDescLib.global[name] }
 	notes { ^sdg.notes(\synths, name) }
-	isDrum { ^(sdg.presetsOf(name).first ? ()).includesKey(\unitDuration) }
+	// a drum lasts as long as it rings (useSynthDefSustain, which SuperDirt turns into a function);
+	// a voice class says so itself. A number there is a ringing preset of a pitched voice (presetLength)
+	isDrum {
+		var voice = \SynthVoice.asClass !? { |c| c.named(name) };
+		^voice !? { voice.isDrum } ?? { (sdg.presetsOf(name).first ? ())[\unitDuration].isKindOf(AbstractFunction) }
+	}
 
 	// the voice class's panel, else panels/<name>.scd here, else nil (the window makes one)
 	panel {
@@ -38,6 +43,9 @@ SDGVoicePlayer {
 	presetNames { ^sdg.presetNames(name) }
 	presetValues { |i| ^sdg.presetValues(name, i) }
 	hasOwnPresets { ^sdg.hasOwnPresets(name) }
+
+	// how long preset i's note lasts when nothing says otherwise: a ringing preset's unitDuration, or nil
+	presetLength { |i| ^(sdg.presetsOf(name)[i ? 0] ? ())[\unitDuration] !? { |u| if(u.isNumber) { u } } }
 	savePreset { |str, values| ^sdg.savePreset(name, str, values) }
 	removePreset { |i| ^sdg.removePreset(name, i) }
 	restorePresets { sdg.restoreFilePresets(name) }
