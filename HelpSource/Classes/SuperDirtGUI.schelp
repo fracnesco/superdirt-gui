@@ -226,8 +226,11 @@ along. Nothing checks a range: it says what is useful, the SynthDef clips what i
 clips.
 ARGUMENT:: filePath
 the file's path; nil or a missing file answers empty notes.
-RETURNS:: an Event, code::(description:, params: [(name:, range:, text:)], listed:)::,
-with code::listed:: true when the file has the section.
+RETURNS:: an Event, code::(description:, params: [(name:, range:, text:)], listed:, category:, examples:)::,
+with code::listed:: true when the file has the section, code::category:: from its
+code::// category:: line, and code::examples:: the header's Tidal lines
+(code:://   d1 $ ...::, also code::once:: and code::p "name"::), as Strings - what the window's
+page shows, a click away from the clipboard.
 
 METHOD:: kindLabel
 What one of a kind is called in messages and in the window: code::"player"::

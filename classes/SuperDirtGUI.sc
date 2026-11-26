@@ -369,7 +369,7 @@ SuperDirtGUI {
 	// text:)], listed: true when the file has that section). Comments, so a file
 	// that does not compile still has them, and new... copies them along.
 	*fileNotes { |filePath|
-		var lines, head, end, description, params = [], start;
+		var lines, head, end, description, params = [], start, examples;
 		if(filePath.isNil or: { File.exists(filePath).not }) {
 			^(description: "", params: [], listed: false)
 		};
@@ -380,12 +380,13 @@ SuperDirtGUI {
 			var cut = if(i == 0) { line.find(".scd - ") };
 			if(cut.notNil) { line.drop(cut + 7) } { line.drop(2) }.stripWhiteSpace
 		}.join(" ");
+		examples = this.examplesOfText(head);
 		start = head.indexOfEqual("// parameters:");
 		start !? {
 			head.drop(start + 1).do { |line|
 				var cells;
 				if(line.beginsWith("//   ").not) {
-					^(description: description, params: params, listed: true, category: this.categoryOfText(head))
+					^(description: description, params: params, listed: true, category: this.categoryOfText(head), examples: examples)
 				};
 				cells = line.drop(2).stripWhiteSpace.findRegexp("^(\\S+)\\s{2,}(.*?)(?:\\s{2,}(.*))?$");
 				if(cells.size >= 3) {
@@ -395,7 +396,13 @@ SuperDirtGUI {
 			};
 		};
 		^(description: description, params: params, listed: start.notNil,
-			category: this.categoryOfText(head))
+			category: this.categoryOfText(head), examples: examples)
+	}
+
+	// the Tidal lines of a header: "//   d1 $ ..." (also once, hush), as Strings
+	*examplesOfText { |lines|
+		^lines.collect { |line| line.findRegexp("^//\\s+((d[0-9]+|once|p \\S+) \\$ .*)$") }
+			.select { |m| m.size >= 2 }.collect { |m| m[1][1].stripWhiteSpace }
 	}
 
 	// ----- effect categories
