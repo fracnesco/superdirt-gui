@@ -647,6 +647,9 @@ SuperDirtGUI {
 		};
 		fromBase = this.class.baseName(kind, fromName);
 		text = File.readAllString(source);
+		// a synth whose sound lives in a voice quark (sc-drum-machine, sc-synth-voices): its file only
+		// hands the class to SuperDirt, so a copy of it is written out whole from the class
+		if(kind == \synths) { this.class.voiceFileText(text) !? { |whole| text = whole } };
 		if(this.class.prHasWord(text, fromBase).not) {
 			"SuperDirtGUI: no new % - % never says '%', so there is nothing to rename"
 				.format(label, source.basename, fromBase).warn;
@@ -2629,6 +2632,77 @@ SuperDirtGUI {
 	}
 
 	// whether word stands in text on its own: no letter or digit right before or after
+	// The voice class a synth file hands to SuperDirt (its "// requires:" line names a SynthVoice), or nil
+	*voiceOfFile { |text|
+		var sv = \SynthVoice.asClass, line, cls;
+		if(sv.isNil) { ^nil };
+		line = text.replace("\r", "").split($\n).select { |x| x.beginsWith("//") }
+			.detect { |x| x.drop(2).stripWhiteSpace.beginsWith("requires:") };
+		cls = line !? { line.drop(line.find("requires:") + 9).stripWhiteSpace.split($ ).first.split($,).first.asSymbol.asClass };
+		^if(cls.notNil and: { cls.superclasses.includes(sv) }) { cls }
+	}
+
+	// A voice's synth file written out whole, as it was before the voice moved to its quark: the
+	// file's header without its "// requires:" line, the class's SynthDef function with its last
+	// line back to DirtPan, its presets. What new... copies, so the copy is a synth of your own.
+	// nil when the text is not a voice's file or the class's source cannot be read.
+	*voiceFileText { |text|
+		var cls = this.voiceOfFile(text), src, header, graph, presets, pre, fn, sustain;
+		if(cls.isNil) { ^nil };
+		src = try { File.readAllString(cls.filenameSymbol.asString) };
+		if(src.isNil) { ^nil };
+		graph = this.prMethodBody(src, "*graph { |output|");
+		presets = this.prMethodBody(src, "*presets {");
+		if(graph.isNil or: { presets.isNil }) { ^nil };
+		// the graph: its "|output|", vars before the function, then "^{ ... }"
+		graph = graph.stripWhiteSpace;
+		if(graph.beginsWith("|output|")) { graph = graph.drop(8) };
+		pre = graph.copyRange(0, (graph.find("^{") ? 0) - 1).stripWhiteSpace;
+		fn = graph.drop(graph.find("^{") + 1).stripWhiteSpace;
+		fn = fn.split($\n).collect { |line|
+			var m = line.findRegexp("^(\\s*)output\\.\\(out, (.*), pan, (\\w+)\\);(.*)$");
+			if(m.size >= 5) {
+				m[1][1] ++ "Out.ar(out, DirtPan.ar(" ++ m[2][1] ++ ", ~dirt.numChannels, pan"
+					++ if(m[3][1] == "nil") { "" } { ", " ++ m[3][1] } ++ "));" ++ m[4][1]
+			} { line }
+		}.join("\n");
+		presets = presets.stripWhiteSpace;
+		if(presets.beginsWith("^")) { presets = presets.drop(1) };
+		header = text.replace("\r", "").split($\n);
+		header = header.keep(header.detectIndex { |x| x.beginsWith("//").not } ? header.size)
+			.reject { |x| x.drop(2).stripWhiteSpace.beginsWith("requires:") };
+		// a class method's lines sit two tabs deeper than the file's did
+		^header.join("\n") ++ "\n(\nvar name = \\" ++ cls.voiceName ++ ";\n"
+			++ if(pre.notEmpty) { this.prDedent(pre, 2) ++ "\n" } { "" }
+			++ "SynthDef(name, " ++ this.prDedent(fn, 2) ++ ").add;\n"
+			++ "// the presets, by n: n picks one, note plays the pitch\n"
+			++ this.prDedent(presets, 2) ++ ".do { |preset, i|\n"
+			++ "\t~dirt.soundLibrary.addSynth(name, (instrument: name, note: 0) ++ preset, appendToExisting: i > 0"
+			++ if(cls.isDrum) { ", useSynthDefSustain: true" } { "" } ++ ")\n};\n)\n"
+	}
+
+	// the text between a method's opening line and its closing brace, or nil
+	*prMethodBody { |src, opening|
+		var i = src.find(opening), depth = 0, start;
+		if(i.isNil) { ^nil };
+		start = src.find("{", offset: i);
+		(start .. src.size - 1).do { |j|
+			var c = src[j];
+			if(c == ${) { depth = depth + 1 };
+			if(c == $}) { depth = depth - 1; if(depth == 0) { ^src.copyRange(start + 1, j - 1) } };
+		};
+		^nil
+	}
+
+	// every line without up to n leading tabs
+	*prDedent { |text, n|
+		^text.split($\n).collect { |l|
+			var k = 0;
+			while { k < n and: { k < l.size } and: { l[k] == $\t } } { k = k + 1 };
+			l.drop(k)
+		}.join("\n")
+	}
+
 	*prHasWord { |text, word|
 		var i = 0;
 		while { (i = text.find(word, false, i)).notNil } {
