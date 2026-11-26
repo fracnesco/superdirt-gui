@@ -1,4 +1,4 @@
-// panels/sdgchoir.scd - what the choir pad's window shows (SDGSynthWindow): three
+// panels/sdgchoir.scd - what the choir pad's window shows (SynthVoiceWindow): three
 // voices and breath through the three formants of a vowel.
 (
 var pct = { |v| (v * 100).round.asInteger.asString ++ " %" };
@@ -30,7 +30,7 @@ var held = { |p| { |t| var sus = p[\sustain], a = p[\sdgatk].max(0.001), r = p[\
 			readout: { |p| "±% ct apart · vibrato % st at % Hz".format((p[\sdgdetune] * 15).round.asInteger, p[\sdgvib].round(0.01), p[\sdgrate].round(0.1)) }),
 		(type: \env, w: 0.75, title: "note", len: { |p| p[\sustain] * 1.1 },
 			curves: { |p| [(func: held.(p), label: "level")] },
-			readout: { |p| "in % · out % · curve %".format(SDGSynthPanes.format(p[\sdgatk], "s"), SDGSynthPanes.format(p[\sdgrel], "s"), p[\sdgcurve].round(0.1)) })
+			readout: { |p| "in % · out % · curve %".format(SynthVoicePanes.format(p[\sdgatk], "s"), SynthVoicePanes.format(p[\sdgrel], "s"), p[\sdgcurve].round(0.1)) })
 	],
 	macros: [
 		(name: "brightness", text: "a smaller singer, more breath", targets: [[\sdgformant, 0.3], [\sdgbreath, 0.25]]),

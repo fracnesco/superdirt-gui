@@ -1,4 +1,4 @@
-// panels/sdgpluck.scd - what the plucked string's window shows (SDGSynthWindow): a burst
+// panels/sdgpluck.scd - what the plucked string's window shows (SynthVoiceWindow): a burst
 // of noise, plucked at a place on the string, ringing in a Karplus-Strong loop.
 (
 var pct = { |v| (v * 100).round.asInteger.asString ++ " %" };
@@ -16,7 +16,7 @@ var damped = { |n, p, t| var c = p[\sdgdamp].clip(0, 0.99), h = { |k| var w = 2p
 	hint: "decay and damp - how long the string rings, and how much sooner its highs go than its lows",
 	panes: [
 		(type: \filter, w: 0.75, title: "the pluck", cut: { |p| cut.(p) }, q: { 0 }, fund: nil, openLabel: "",
-			readout: { |p| "a noise burst under % · %".format(SDGSynthPanes.format(cut.(p), "Hz"),
+			readout: { |p| "a noise burst under % · %".format(SynthVoicePanes.format(cut.(p), "Hz"),
 				if(p[\sdgpos] > 0.005) { "plucked at % of the string".format(pct.(p[\sdgpos])) } { "plucked at the end" }) }),
 		(type: \partials, w: 1.2, title: "now, and half a second on", lo: 150, hi: 12000,
 			list: { |p| 24.collect { |i| var n = i + 1; (hz: f0 * n, level: (plucked.(n, p) / n.sqrt).clip(0, 1) ** 0.6, colour: \wave, width: 4, fade: 0.4) }
@@ -26,7 +26,7 @@ var damped = { |n, p, t| var c = p[\sdgdamp].clip(0, 0.99), h = { |k| var w = 2p
 		(type: \env, w: 0.8, title: "the string", len: { |p| max(p[\sdgdecay], p[\sustain]).min(6) * 1.05 },
 			curves: { |p| [(func: { |t| if(t < p[\sustain]) { fall.(p[\sdgdecay]).(t) } { 0 } }, label: "level"),
 				(func: fall.(p[\sdgdecay]), label: "with more legato")] },
-			readout: { |p| "rings % · this note ends at %".format(SDGSynthPanes.format(p[\sdgdecay], "s"), SDGSynthPanes.format(p[\sustain], "s")) })
+			readout: { |p| "rings % · this note ends at %".format(SynthVoicePanes.format(p[\sdgdecay], "s"), SynthVoicePanes.format(p[\sustain], "s")) })
 	],
 	macros: [
 		(name: "brightness", text: "harder, livelier", targets: [[\sdgbright, 0.45], [\sdgdamp, -0.35]]),

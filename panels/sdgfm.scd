@@ -1,4 +1,4 @@
-// panels/sdgfm.scd - what the FM synth's window shows (SDGSynthWindow). The ratio steps
+// panels/sdgfm.scd - what the FM synth's window shows (SynthVoiceWindow). The ratio steps
 // through a list (\sdgratio) and a fine knob (\ui_fine) moves off it: derive sends their sum.
 (
 var fall = { |decay| { |t| exp(t.neg * 6.9 / decay.max(0.001)) } };
@@ -17,7 +17,7 @@ var ratios = [0.5, 1, 1.41, 2, 2.76, 3, 3.5, 4, 5, 6, 7, 7.1, 8];
 		(type: \env, title: "the modulator", len: 2,
 			curves: { |p| [(func: fall.(4), label: "level"),
 				(func: { |t| var f = (p[\ui_end] ? 0.15) / p[\sdgindex].max(0.01); f + ((1 - f) * (1 - (t / p[\sdgdecay]).min(1)).squared) }, label: "index")] },
-			readout: { |p| "index % → % in %".format(p[\sdgindex].round(0.1), (p[\ui_end] ? 0.15).round(0.01), SDGSynthPanes.format(p[\sdgdecay], "s")) }),
+			readout: { |p| "index % → % in %".format(p[\sdgindex].round(0.1), (p[\ui_end] ? 0.15).round(0.01), SynthVoicePanes.format(p[\sdgdecay], "s")) }),
 		(type: \curve, w: 0.9, title: "index across the keys", xs: ["c2", "c3", "c4", "c5", "c6", "c7"],
 			func: { |u, p| (2 ** (((60 - (36 + (u * 60))) / 12) * p[\sdgkeyk])) / 2.4 }, ref: { 1 / 2.4 }, mark: { 0.4 },
 			label: "with key scaling", refLabel: "without", readout: { |p| "% · an octave up: x%".format(pct.(p[\sdgkeyk]), (2 ** p[\sdgkeyk].neg).round(0.01)) })

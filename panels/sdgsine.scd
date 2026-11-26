@@ -1,4 +1,4 @@
-// panels/sdgsine.scd - what the sine's window shows (SDGSynthWindow). The example synth:
+// panels/sdgsine.scd - what the sine's window shows (SynthVoiceWindow). The example synth:
 // a driven sine on a percussive envelope, its rise a share of the note.
 (
 var pct = { |v| (v * 100).round.asInteger.asString ++ " %" };
@@ -22,7 +22,7 @@ var drive = { |ph, p| var g = 1 + (p[\sdgshape] * 6); (sin(ph * 2pi) * g).tanh /
 		(type: \env, w: 0.8, title: "note", len: { |p| p[\sustain] * 1.05 },
 			curves: { |p| var a = p[\sdgatk].clip(0, 0.5), c = p[\sdgcurve], sus = p[\sustain];
 				[(func: { |t| var u = t / sus; if(u < a) { seg.(0, 1, u / a.max(1e-4), c) } { if(u < 1) { seg.(1, 0, (u - a) / (1 - a), c) } { 0 } } }, label: "level")] },
-			readout: { |p| "rises in % · curve %".format(SDGSynthPanes.format(p[\sdgatk] * p[\sustain], "s"), p[\sdgcurve].round(0.1)) }),
+			readout: { |p| "rises in % · curve %".format(SynthVoicePanes.format(p[\sdgatk] * p[\sustain], "s"), p[\sdgcurve].round(0.1)) }),
 		(type: \pitch, w: 0.75, title: "pitch", len: { |p| p[\sustain] },
 			func: { |t, p| var r = (1 + (p[\accelerate] * t / p[\sustain].max(0.01))).max(0.06);
 				(12 * log2(r)) + (p[\sdgvib] * sin(2pi * p[\sdgrate] * t)) },

@@ -1,9 +1,9 @@
-// panels/sdgsupersaw.scd - what the supersaw's window shows (SDGSynthWindow). One Event:
+// panels/sdgsupersaw.scd - what the supersaw's window shows (SynthVoiceWindow). One Event:
 // the display's panes, four macros, the knobs in cards. Values are the def's controls.
 (
 var fall = { |decay| { |t| exp(t.neg * 6.9 / decay.max(0.001)) } };
 var pct = { |v| (v * 100).round.asInteger.asString ++ " %" };
-var hz = { |f| SDGSynthPanes.format(f, "Hz") ++ if(f < 16000) { " · " ++ SDGSynthPanes.noteName(f) } { "" } };
+var hz = { |f| SynthVoicePanes.format(f, "Hz") ++ if(f < 16000) { " · " ++ SynthVoicePanes.noteName(f) } { "" } };
 var offsets = #[-0.11002313, -0.06288439, -0.01952356, 0, 0.01991221, 0.06216538, 0.10745242];
 (
 	colour: \coral, key: 4,

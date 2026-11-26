@@ -1,8 +1,8 @@
-// panels/sdglead.scd - what the mono lead's window shows (SDGSynthWindow): two saws and
+// panels/sdglead.scd - what the mono lead's window shows (SynthVoiceWindow): two saws and
 // a square an octave down, a low pass each note opens, delayed vibrato and slide.
 (
 var pct = { |v| (v * 100).round.asInteger.asString ++ " %" };
-var hz = { |f| SDGSynthPanes.format(f, "Hz") ++ if(f < 16000) { " · " ++ SDGSynthPanes.noteName(f) } { "" } };
+var hz = { |f| SynthVoicePanes.format(f, "Hz") ++ if(f < 16000) { " · " ++ SynthVoicePanes.noteName(f) } { "" } };
 var fall = { |decay| { |t| exp(t.neg * 6.9 / decay.max(0.001)) } };
 // the pitch in semitones: the slide home, then the vibrato fading in after its delay (as the def's Env)
 var slide = { |t, p| if(t < p[\sdgglide]) { p[\sdgslide] * (1 - (t / p[\sdgglide].max(0.001))) } { 0 } };
@@ -17,14 +17,14 @@ var vib = { |t, p| p[\sdgvib] * sin(2pi * p[\sdgrate] * t) * ((t - p[\sdgvibdela
 			readout: { |p| "saws ±% ct · square %".format((p[\sdgdetune] * 50).round.asInteger, pct.(p[\sdgsquare])) }),
 		(type: \filter, w: 1.15, cut: { |p| p[\sdgcut] }, q: { |p| p[\sdgq] }, fund: 220,
 			open: { |p| if(p[\sdgenv] > 0.01) { p[\sdgcut] * (2 ** (p[\sdgenv] * 6)) } }, openLabel: "each note",
-			readout: { |p| "% · res % · back in %".format(hz.(p[\sdgcut]), pct.(p[\sdgq]), SDGSynthPanes.format(p[\sdgdecay], "s")) }),
+			readout: { |p| "% · res % · back in %".format(hz.(p[\sdgcut]), pct.(p[\sdgq]), SynthVoicePanes.format(p[\sdgdecay], "s")) }),
 		(type: \pitch, w: 0.9, title: "pitch", len: { |p| (p[\sdgvibdelay] + 0.8).max(p[\sdgglide] * 1.5).min(3) },
 			func: { |t, p| slide.(t, p) + vib.(t, p) },
 			// with vibrato off, a dashed third of a semitone shows when it would come in
 			more: [{ |t, p| if(p[\sdgvib] < 0.01) { 0.33 * sin(2pi * p[\sdgrate] * t) * ((t - p[\sdgvibdelay]) / 0.2).clip(0, 1) } { 0 } }],
 			range: { |p| var m = (p[\sdgslide].abs + p[\sdgvib]).max(1) + 1; [m.neg, m] },
 			readout: { |p| "vibrato % st at % Hz after % · slide % st".format(p[\sdgvib].round(0.01), p[\sdgrate].round(0.1),
-				SDGSynthPanes.format(p[\sdgvibdelay], "s"), p[\sdgslide].round(0.1)) })
+				SynthVoicePanes.format(p[\sdgvibdelay], "s"), p[\sdgslide].round(0.1)) })
 	],
 	macros: [
 		(name: "brightness", text: "cutoff and env", targets: [[\sdgcut, 0.35], [\sdgenv, 0.3]]),

@@ -1,4 +1,4 @@
-// panels/sdgstrings.scd - what the string machine's window shows (SDGSynthWindow): a saw
+// panels/sdgstrings.scd - what the string machine's window shows (SynthVoiceWindow): a saw
 // and its octave, three delay lines bending the pitch for the chorus, the slow envelope.
 (
 var pct = { |v| (v * 100).round.asInteger.asString ++ " %" };
@@ -18,14 +18,14 @@ var depth = { |p| p[\sdgchorus] * ((0.002 * 2pi * 0.6) + (0.0003 * 2pi * 6.3)) *
 				lev = lev / sqrt(1 + ((f / cutAt.(p)) ** 4)) / sqrt(1 + ((180 / f) ** 4)) / (1 + p[\sdgbright]);
 				(hz: f, level: (lev.max(1e-4).ampdb + 48 / 48).clip(0, 1), colour: if(n.even and: { p[\sdgbright] > 0.05 }) { \id } { \wave },
 					label: case { n == 1 } { "the note" } { n == 2 and: { p[\sdgbright] > 0.05 } } { "octave" } { nil }) }.reject { |e| e[\level] <= 0.01 } },
-			readout: { |p| "octave % · low pass %".format(pct.(p[\sdgbright]), SDGSynthPanes.format(cutAt.(p), "Hz")) }),
+			readout: { |p| "octave % · low pass %".format(pct.(p[\sdgbright]), SynthVoicePanes.format(cutAt.(p), "Hz")) }),
 		(type: \pitch, w: 1.0, title: "the chorus, three lines", len: 1, zero: "dry",
 			func: { |t, p| bend.(t, p, 0) },
 			more: [{ |t, p| bend.(t, p, 1) }, { |t, p| bend.(t, p, 2) }],
 			range: { |p| var m = (depth.(p) / 100 * 1.2).max(0.1); [m.neg, m] },
-			readout: { |p| "±% ct · sweep %".format(depth.(p).round.asInteger, SDGSynthPanes.format(0.6 * (p[\sdgrate] ? 1), "Hz")) }),
+			readout: { |p| "±% ct · sweep %".format(depth.(p).round.asInteger, SynthVoicePanes.format(0.6 * (p[\sdgrate] ? 1), "Hz")) }),
 		(type: \env, w: 0.8, title: "note", len: { |p| p[\sustain] * 1.1 },
-			readout: { |p| "% in, % out · curve %".format(SDGSynthPanes.format(p[\sdgatk], "s"), SDGSynthPanes.format(p[\sdgrel], "s"), p[\sdgcurve].round(0.1)) },
+			readout: { |p| "% in, % out · curve %".format(SynthVoicePanes.format(p[\sdgatk], "s"), SynthVoicePanes.format(p[\sdgrel], "s"), p[\sdgcurve].round(0.1)) },
 			curves: { |p| [(func: { |t| var sus = p[\sustain], a = p[\sdgatk].max(0.001), r = p[\sdgrel].max(0.005), fit = (sus / (a + r)).min(1), c = p[\sdgcurve].abs / 2;
 				if(t < (a * fit)) { (t / (a * fit)) ** (1 / (1 + c)) } { if(t < (sus - (r * fit))) { 1 } { ((sus - t) / (r * fit)).clip(0, 1) ** (1 + c) } } }, label: "level")] })
 	],

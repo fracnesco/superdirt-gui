@@ -1,8 +1,8 @@
-// panels/sdgpad.scd - what the pad's window shows (SDGSynthWindow): two saws and a pulse
+// panels/sdgpad.scd - what the pad's window shows (SynthVoiceWindow): two saws and a pulse
 // per side, drifting, under a low pass that moves slowly, each ear on its own phase.
 (
 var pct = { |v| (v * 100).round.asInteger.asString ++ " %" };
-var hz = { |f| SDGSynthPanes.format(f, "Hz") ++ if(f < 16000) { " · " ++ SDGSynthPanes.noteName(f) } { "" } };
+var hz = { |f| SynthVoicePanes.format(f, "Hz") ++ if(f < 16000) { " · " ++ SynthVoicePanes.noteName(f) } { "" } };
 var seg = { |a, b, x, c| if(c.abs < 0.001) { a + ((b - a) * x) } { a + ((b - a) * ((1 - exp(c * x)) / (1 - exp(c)))) } };
 var held = { |p| { |t| var sus = p[\sustain], a = p[\sdgatk].max(0.001), r = p[\sdgrel].max(0.005), fit = (sus / (a + r)).min(1), c = p[\sdgcurve];
 	if(t < (a * fit)) { seg.(0, 1, t / (a * fit), c.neg) } { if(t < (sus - (r * fit))) { 1 } { seg.(1, 0, ((t - (sus - (r * fit))) / (r * fit)).clip(0, 1), c) } } } };
@@ -19,10 +19,10 @@ var held = { |p| { |t| var sus = p[\sustain], a = p[\sdgatk].max(0.001), r = p[\
 		(type: \filter, w: 1.15, title: "filter, moving", cut: { |p| p[\sdgcut] }, q: { |p| p[\sdgq] }, fund: 329.63,
 			move: { |p| if(p[\sdgmove] > 0.01) { p[\sdgmove] } },
 			readout: { |p| "% · ±% oct every % · res %".format(hz.(p[\sdgcut]), p[\sdgmove].round(0.1),
-				SDGSynthPanes.format(1 / p[\sdgrate].max(0.001), "s"), pct.(p[\sdgq])) }),
+				SynthVoicePanes.format(1 / p[\sdgrate].max(0.001), "s"), pct.(p[\sdgq])) }),
 		(type: \env, w: 0.8, title: "note", len: { |p| p[\sustain] * 1.1 },
 			curves: { |p| var lvl = held.(p); [(func: lvl, label: "level"), (func: { |t| if(t < p[\sustain]) { (lvl.(t) * 0.5) + 0.5 } { 0 } }, label: "cutoff x")] },
-			readout: { |p| "in % · out % · curve %".format(SDGSynthPanes.format(p[\sdgatk], "s"), SDGSynthPanes.format(p[\sdgrel], "s"), p[\sdgcurve].round(0.1)) })
+			readout: { |p| "in % · out % · curve %".format(SynthVoicePanes.format(p[\sdgatk], "s"), SynthVoicePanes.format(p[\sdgrel], "s"), p[\sdgcurve].round(0.1)) })
 	],
 	macros: [
 		(name: "brightness", text: "cutoff and res", targets: [[\sdgcut, 0.4], [\sdgq, 0.2]]),

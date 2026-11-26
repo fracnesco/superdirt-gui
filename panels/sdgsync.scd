@@ -1,4 +1,4 @@
-// panels/sdgsync.scd - what the hard sync lead's window shows (SDGSynthWindow): the second
+// panels/sdgsync.scd - what the hard sync lead's window shows (SynthVoiceWindow): the second
 // oscillator cut short by the note, its sweep down onto the ratio, the filter.
 (
 var pct = { |v| (v * 100).round.asInteger.asString ++ " %" };
@@ -19,9 +19,9 @@ var drive = { |p| 1.2 * (2 ** (((p[\sdgdrive] ? 0.3) - 0.3) * 10)) };
 		(type: \pitch, w: 0.9, title: "the second oscillator", len: { |p| (p[\sdgdecay] * 1.4).clip(0.05, 3) },
 			func: { |t, p| 12 * log2(ratioAt.(t, p)) },
 			range: { |p| [-2, (12 * log2(ratioAt.(0, p))).max(12) * 1.1] },
-			readout: { |p| "% st over the note, sweeps down in %".format((12 * log2(p[\sdgsync].max(1))).round(0.1), SDGSynthPanes.format(p[\sdgdecay], "s")) }),
+			readout: { |p| "% st over the note, sweeps down in %".format((12 * log2(p[\sdgsync].max(1))).round(0.1), SynthVoicePanes.format(p[\sdgdecay], "s")) }),
 		(type: \filter, cut: cutAt, q: { |p| p[\sdgq] }, fund: noteHz, w: 1.1,
-			readout: { |p| "% · res % · keytrack %".format(SDGSynthPanes.format(cutAt.(p), "Hz"), pct.(p[\sdgq]), pct.(p[\sdgkey])) })
+			readout: { |p| "% · res % · keytrack %".format(SynthVoicePanes.format(cutAt.(p), "Hz"), pct.(p[\sdgq]), pct.(p[\sdgkey])) })
 	],
 	macros: [
 		(name: "brightness", text: "cutoff and sweep", targets: [[\sdgcut, 0.35], [\sdgsweep, 0.3]]),

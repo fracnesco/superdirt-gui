@@ -1,4 +1,4 @@
-// panels/sdgsub.scd - what the sub bass's window shows (SDGSynthWindow): a sine that
+// panels/sdgsub.scd - what the sub bass's window shows (SynthVoiceWindow): a sine that
 // drops onto the note, drive and an octave up for the harmonics, a low pass after them.
 (
 var pct = { |v| (v * 100).round.asInteger.asString ++ " %" };
@@ -14,7 +14,7 @@ var lp = { |f, p| 1 / sqrt(1 + ((f / p[\sdgtone]) ** 4)) };
 		(type: \pitch, w: 0.85, title: "the front", len: { |p| (p[\sdgdecay] * 2.5).clip(0.05, 1.25) },
 			func: { |t, p| p[\sdgpunch] * (1 - (t / p[\sdgdecay].max(0.001))).max(0) },
 			range: { |p| [-2, (p[\sdgpunch] * 1.15).max(6)] },
-			readout: { |p| "starts % st up, on the note in %".format(p[\sdgpunch].round(0.1), SDGSynthPanes.format(p[\sdgdecay], "s")) }),
+			readout: { |p| "starts % st up, on the note in %".format(p[\sdgpunch].round(0.1), SynthVoicePanes.format(p[\sdgdecay], "s")) }),
 		(type: \wave, w: 0.7, title: "the wave", func: { |ph, p| shape.(osc.(ph, p), p) / shape.(1 + (p[\sdgupper] * 0.5), p).max(0.01) },
 			ref: { |ph| sin(ph * 2pi) }, refLabel: "a clean sine", label: "driven, octave up",
 			readout: { |p| "drive % · octave up %".format(pct.(p[\sdgdrive]), pct.(p[\sdgupper])) }),
@@ -22,11 +22,11 @@ var lp = { |f, p| 1 / sqrt(1 + ((f / p[\sdgtone]) ** 4)) };
 			list: { |p| var f0 = noteHz.(p); 10.collect { |i| var n = i + 1, lev;
 				lev = case { n == 1 } { 1 } { n == 2 } { p[\sdgupper] * 0.5 } { n.odd } { p[\sdgdrive] * 1.3 / n } { p[\sdgupper] * p[\sdgdrive] * 0.6 / n };
 				(hz: f0 * n, level: ((lev * lp.(f0 * n, p)).max(1e-4).ampdb + 48 / 48).clip(0, 1), colour: if(n == 1) { \wave } { \id }, label: if(n == 1) { "the note" } { if(n == 2 and: { p[\sdgupper] > 0.05 }) { "octave" } }) }.reject { |e| e[\level] <= 0.01 } },
-			readout: { |p| "harmonics in dB · low pass at %".format(SDGSynthPanes.format(p[\sdgtone], "Hz")) }),
+			readout: { |p| "harmonics in dB · low pass at %".format(SynthVoicePanes.format(p[\sdgtone], "Hz")) }),
 		(type: \env, w: 0.7, title: "note", len: { |p| p[\sustain] * 1.1 },
 			curves: { |p| [(func: { |t| var sus = p[\sustain], a = p[\sdgatk].max(0.001), r = p[\sdgrel].max(0.005);
 				case { t < a } { t / a } { t < (sus - r).max(a) } { 1 } { ((sus - t) / r).clip(0, 1) } }, label: "level")] },
-			readout: { |p| "% in, % out".format(SDGSynthPanes.format(p[\sdgatk], "s"), SDGSynthPanes.format(p[\sdgrel], "s")) })
+			readout: { |p| "% in, % out".format(SynthVoicePanes.format(p[\sdgatk], "s"), SynthVoicePanes.format(p[\sdgrel], "s")) })
 	],
 	macros: [
 		(name: "brightness", text: "drive and the low pass", targets: [[\sdgdrive, 0.3], [\sdgtone, 0.4]]),
