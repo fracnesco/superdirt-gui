@@ -295,7 +295,9 @@ d2 $ s "sdgfm:1" # note "c6 e6 g6"              -- the FM bell
 
 Select a synth in the window's modules tab to try them: a preview with a knob per parameter, a
 note, the preset menu, play, random, and copy, which puts what you dialed on the clipboard as a
-line of Tidal. save as... keeps it as a preset of your own, on your machine. window... opens the
+line of Tidal. save as... keeps it as a preset of your own, on your machine. The pitched voices live in their own quark,
+[sc-synth-voices](https://github.com/fracnesco/sc-synth-voices) (`SVPad` for `sdgpad` ...), installed with SuperDirtGUI
+and playable without SuperDirt (`SVPad.play((n: 3, note: 4))`); `sdgsine` stays here, the template new... copies. window... opens the
 synth in a window of its own (sc-synth-kit's, with sc-fx-kit's knobs): a display of what the
 knobs do, four macros, a morph between two presets, vary, and the presets as pads or beside a
 keyboard - to explore it and save new ones.
