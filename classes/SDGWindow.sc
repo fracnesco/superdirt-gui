@@ -3614,7 +3614,12 @@ SDGWindow {
 	prSelectEntry { |kind, entry, inList = true|
 		loadedKind = kind;
 		loadedSelection = (kind: kind, entry: entry);
-		if(inList) { this.refreshLoadedRows };
+		if(inList) {
+			// a new file's row has to be there to be selected: its kind shown and open
+			if(shownKinds.includes(kind).not) { shownKinds.add(kind); this.prPaintKindButtons };
+			if(entry.notNil) { openKinds.add(kind) };
+			this.refreshLoadedRows;
+		};
 		this.prShowLoadedSelection;
 	}
 

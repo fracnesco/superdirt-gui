@@ -371,7 +371,7 @@ SuperDirtGUI {
 	*fileNotes { |filePath|
 		var lines, head, end, description, params = [], start, examples;
 		if(filePath.isNil or: { File.exists(filePath).not }) {
-			^(description: "", params: [], listed: false)
+			^(description: "", params: [], listed: false, category: nil, examples: [])
 		};
 		lines = File.readAllString(filePath).replace("\r", "").split($\n);
 		end = lines.detectIndex { |line| line.beginsWith("//").not } ? lines.size;
@@ -399,7 +399,7 @@ SuperDirtGUI {
 			category: this.categoryOfText(head), examples: examples)
 	}
 
-	// the Tidal lines of a header: "//   d1 $ ..." (also once, hush), as Strings
+	// the Tidal lines of a header: "//   d1 $ ..." (also once $, p "x" $), as Strings
 	*examplesOfText { |lines|
 		^lines.collect { |line| line.findRegexp("^//\\s+((d[0-9]+|once|p \\S+) \\$ .*)$") }
 			.select { |m| m.size >= 2 }.collect { |m| m[1][1].stripWhiteSpace }

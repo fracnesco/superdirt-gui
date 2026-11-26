@@ -77,11 +77,12 @@ SDGParamInfo {
 			}
 		};
 		if(out.size > n) {
+			var last;
 			out = out.keep(n);
-			out[n - 1] = out[n - 1] ++ "…";
-			while { out[n - 1].bounds(smallFont).width > width and: { out[n - 1].size > 2 } } {
-				out[n - 1] = out[n - 1].drop(-2) ++ "…"
-			};
+			// the text is cut, never the ellipsis (three bytes in a String): the loop ends
+			last = out[n - 1];
+			while { (last ++ "…").bounds(smallFont).width > width and: { last.size > 1 } } { last = last.drop(-1) };
+			out[n - 1] = last ++ "…";
 		};
 		^out
 	}
