@@ -11,6 +11,7 @@
 //   sdgpunch   0 to 24 semitones  how far above its pitch the hit starts
 //   sdgcolor   0 to 1             0 the 808, 1 the 909
 //   sdgdrive   0 to 1             saturation of the shells
+//   sdglevel   -36 to 6 dB        its level, 0 as measured
 //
 // expression:
 //   vel   sdgtone   -0.2..+0.1
@@ -34,7 +35,7 @@
 var name = \sdgsnare;
 SynthDef(name, { |out, sustain = 1.2, pan = 0.5, freq = 261.6256, accelerate = 0,
 	sdgfreq = 172, sdgdecay = 0.22, sdgsnap = 0.55, sdgnoise = 0.2, sdgtone = 0.4,
-	sdgpunch = 3, sdgcolor = 0, sdgdrive = 0|
+	sdgpunch = 3, sdgcolor = 0, sdgdrive = 0, sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the voice's own pitch
 	var decay = sdgdecay.clip(0.03, 1);
 	var ndecay = sdgnoise.clip(0.02, 1);
@@ -66,7 +67,7 @@ SynthDef(name, { |out, sustain = 1.2, pan = 0.5, freq = 261.6256, accelerate = 0
 	nz = (nz / 1.5).tanh * 1.5;	// shaves the rare noise spike, keeps the peak in line
 	sig = (shells * (1 - snap).sqrt) + nz;
 	Line.kr(0, 0, max(decay, ndecay + hold) + 0.015, doneAction: 2);
-	Out.ar(out, DirtPan.ar(sig * 0.65, ~dirt.numChannels, pan));
+	Out.ar(out, DirtPan.ar(sig * 0.65 * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

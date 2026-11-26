@@ -11,6 +11,7 @@
 //   sdgtail    0 to 1          the room after it, louder and longer
 //   sdgtone    0 to 1          dark to bright: air above the band
 //   sdgspread  0 to 1          stereo width: each hand somewhere else
+//   sdglevel   -36 to 6 dB     its level, 0 as measured
 //
 // expression:
 //   vel   sdgtone   -0.2..+0.1
@@ -32,7 +33,7 @@
 var name = \sdgclap;
 SynthDef(name, { |out, sustain = 1.5, pan = 0.5, freq = 261.6256, accelerate = 0,
 	sdgfreq = 1100, sdgq = 0.45, sdgcount = 4, sdgcolor = 0.35, sdgdecay = 0.12,
-	sdgtail = 0.35, sdgtone = 0.3, sdgspread = 0|
+	sdgtail = 0.35, sdgtone = 0.3, sdgspread = 0, sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the voice's own pitch
 	var color = sdgcolor.clip(0, 1);
 	var count = sdgcount.clip(1, 8).round;
@@ -68,7 +69,7 @@ SynthDef(name, { |out, sustain = 1.5, pan = 0.5, freq = 261.6256, accelerate = 0
 	sig = (sig / 1.9).tanh * 1.9;	// shaves the rare noise spike
 	EnvGen.kr(Env([0, 0], [max(last + decay, taillen + 0.012) + 0.01]), doneAction: 2);
 	// a short clap reads quieter than a long one at the same peak: lift it a little
-	Out.ar(out, DirtPan.ar(sig * 0.9 * (0.12 / decay).pow(0.3).clip(0.8, 1.15), ~dirt.numChannels, pan));
+	Out.ar(out, DirtPan.ar(sig * 0.9 * (0.12 / decay).pow(0.3).clip(0.8, 1.15) * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

@@ -15,6 +15,7 @@
 //   sdgsnap      0 to 1             the gated noise
 //   sdgnoise     0.005 to 1 s       how long the noise gate stays open
 //   sdgtone      0 to 1             dark to bright, the eq's top end and the noise
+//   sdglevel     -36 to 6 dB        its level after the limiter, 0 as measured
 //
 // presets, by n: 0 slam, 1 dive, 2 clank, 3 gated, 4 crunch, 5 boom, 6 sub drop,
 // 7 industrial, 8 hardstyle, 9 soft thud. note tunes it in semitones; legato or sustain
@@ -30,7 +31,7 @@ var name = \sdgslam;
 SynthDef(name, { |out, sustain = 3.2, pan = 0.5, freq = 261.6256, accelerate = 0,
 	sdgfreq = 45, sdgdecay = 0.35, sdgpunch = 30, sdgbend = 0.15, sdgclick = 0.5,
 	sdgdrive = 0.6, sdgwavefold = 0.15, sdgmetal = 0.4, sdgcolor = 0.5,
-	sdgsnap = 0.25, sdgnoise = 0.05, sdgtone = 0.55|
+	sdgsnap = 0.25, sdgnoise = 0.05, sdgtone = 0.55, sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the voice's own pitch
 	var decay = sdgdecay.clip(0.03, 3);
 	var rel = (decay * 0.15).clip(0.008, 0.06);
@@ -74,7 +75,7 @@ SynthDef(name, { |out, sustain = 3.2, pan = 0.5, freq = 261.6256, accelerate = 0
 	sig = Limiter.ar(sig * 1.6, 0.95, 0.002);
 	// a short hit is played hotter, so that the knob changes length more than loudness
 	sig = sig * 0.32 * (0.35 / decay).clip(1, 4).sqrt * EnvGen.ar(Env([1, 1, 0], [life + 0.004, 0.005]), doneAction: 2);
-	Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan));
+	Out.ar(out, DirtPan.ar(sig * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

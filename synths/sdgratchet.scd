@@ -13,6 +13,7 @@
 //   sdgtone    0 to 1                0 a clean ping, 1 a noisy tick on every click
 //   sdgbits    0 to 1                bit and sample-rate crush, 0 clean
 //   sdgspread  0 to 1                clicks thrown left and right in turn
+//   sdglevel   -36 to 6 dB           its level, 0 as measured
 //
 // the gaps shrink or grow by one ratio, so at sdgcurve 1 the last gap is 1/32 of
 // the first, at -1 32 times it. presets, by n: 0 bounce, 1 ratchet, 2 slowdown,
@@ -27,7 +28,7 @@
 var name = \sdgratchet;
 SynthDef(name, { |out, sustain = 3, pan = 0.5, freq = 261.6256, accelerate = 0,
 	sdgcount = 12, sdglen = 0.5, sdgcurve = 0.8, sdgfreq = 1400, sdgwalk = 7, sdgcolor = 0,
-	sdgdecay = 0.035, sdgtone = 0.3, sdgbits = 0, sdgspread = 0|
+	sdgdecay = 0.035, sdgtone = 0.3, sdgbits = 0, sdgspread = 0, sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the voice's own pitch
 	var n = sdgcount.clip(1, 32).round;
 	var len = sdglen.clip(0.01, 2);
@@ -64,7 +65,7 @@ SynthDef(name, { |out, sustain = 3, pan = 0.5, freq = 261.6256, accelerate = 0,
 			* (2 ** (15 - (bits * 13)))).round / (2 ** (15 - (bits * 13)))]);
 	sig = LeakDC.ar(sig).tanh;
 	sig = Pan2.ar(sig, Latch.ar(side, hit));
-	Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan, env));
+	Out.ar(out, DirtPan.ar(sig * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan, env));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

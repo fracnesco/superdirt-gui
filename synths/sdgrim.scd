@@ -9,6 +9,7 @@
 //   sdgdecay   0.005 to 0.5 s  how long the ping rings; the body rings a little longer
 //   sdgsnap    0 to 1          the tick of noise against the pinged tones
 //   sdgdrive   0 to 1          clipping: 0 a clean ping, 1 a hard crack
+//   sdglevel   -36 to 6 dB     its level, 0 as measured
 //
 // presets, by n: 0 808 rim, 1 claves, 2 woodblock, 3 909 rim, 4 stick, 5 cross stick,
 // 6 high block, 7 low block, 8 castanet, 9 hi click. note tunes both tones in
@@ -21,7 +22,8 @@
 (
 var name = \sdgrim;
 SynthDef(name, { |out, sustain = 1, pan = 0.5, freq = 261.6256, accelerate = 0,
-	sdgcut = 1710, sdgcolor = 0.5, sdgtone = 0.65, sdgdecay = 0.015, sdgsnap = 0.2, sdgdrive = 0.8|
+	sdgcut = 1710, sdgcolor = 0.5, sdgtone = 0.65, sdgdecay = 0.015, sdgsnap = 0.2, sdgdrive = 0.8,
+	sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the preset's own pitch
 	var decay = sdgdecay.clip(0.005, 0.5);
 	var tone = sdgtone.clip(0, 1);
@@ -44,7 +46,7 @@ SynthDef(name, { |out, sustain = 1, pan = 0.5, freq = 261.6256, accelerate = 0,
 	// clipped noise is the rimshot's crack, but its corners overshoot between samples: round them
 	sig = LPF.ar(sig, 12000);
 	sig = LeakDC.ar(sig, 0.995);	// a sine struck from zero and dying in a few cycles leans to one side
-	Out.ar(out, DirtPan.ar(sig * 0.63, ~dirt.numChannels, pan));
+	Out.ar(out, DirtPan.ar(sig * 0.63 * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

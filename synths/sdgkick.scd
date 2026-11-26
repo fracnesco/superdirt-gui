@@ -11,6 +11,7 @@
 //   sdgtone    0 to 1             dark to bright: the click and the 909 body
 //   sdgcolor   0 to 1             0 the 808's sine, 1 the 909's rounded triangle
 //   sdgdrive   0 to 1             saturation, 1 nearly a square
+//   sdglevel   -36 to 6 dB        its level, 0 as measured
 //
 // expression:
 //   vel   sdgclick  -0.2..+0.15
@@ -33,7 +34,7 @@
 var name = \sdgkick;
 SynthDef(name, { |out, sustain = 3.1, pan = 0.5, freq = 261.6256, accelerate = 0,
 	sdgfreq = 49.5, sdgdecay = 1.6, sdgpunch = 12, sdgbend = 0.03, sdgclick = 0.25,
-	sdgtone = 0.3, sdgcolor = 0, sdgdrive = 0|
+	sdgtone = 0.3, sdgcolor = 0, sdgdrive = 0, sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the voice's own pitch
 	var decay = sdgdecay.clip(0.05, 3);
 	var tone = sdgtone.clip(0, 1);
@@ -63,7 +64,7 @@ SynthDef(name, { |out, sustain = 3.1, pan = 0.5, freq = 261.6256, accelerate = 0
 	// a short kick reads quieter than a long one at the same peak: lift it, within the ceiling
 	var level = 0.67 * (1.6 / decay).pow(0.38).clip(0.75, 1.9);
 	sig = LinXFade2.ar(sig, (sig * (1 + (drive * 7))).tanh * (1 - (drive * 0.6)), drive * 2 - 1);
-	Out.ar(out, DirtPan.ar(sig * level, ~dirt.numChannels, pan));
+	Out.ar(out, DirtPan.ar(sig * level * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

@@ -9,6 +9,8 @@
 //   sdgcolor   0 to 1       the squares' spread: 0 the 808's 205 to 800 Hz, 1 the 606's tighter 245 to 619
 //   sdgclick   0 to 1       a sharp tick on top of the first 10 ms; 0 a soft "chick"
 //   sdgbits    0 to 1       the 909's sampled grit: fewer bits and a lower rate, 0 clean
+//   sdgtune    -24 to 24 semitones  tunes the squares and, half as far, the filters, as note does
+//   sdglevel   -36 to 6 dB  its level, 0 as measured
 //
 // expression:
 //   vel   sdgtone   -0.25..+0.1
@@ -30,8 +32,9 @@
 (
 var name = \sdghat;
 SynthDef(name, { |out, sustain = 2.1, pan = 0.5, freq = 261.6256, accelerate = 0,
-	sdgdecay = 0.11, sdgtone = 0.8, sdgmetal = 1, sdgcolor = 0, sdgclick = 0.5, sdgbits = 0|
-	var tune = freq / 261.6256;	// note 0 is the 808's own tuning
+	sdgdecay = 0.11, sdgtone = 0.8, sdgmetal = 1, sdgcolor = 0, sdgclick = 0.5, sdgbits = 0,
+	sdgtune = 0, sdglevel = 0|
+	var tune = freq / 261.6256 * sdgtune.clip(-24, 24).midiratio;	// note 0 is the 808's own tuning
 	var decay = sdgdecay.clip(0.02, 2);
 	var tone = sdgtone.clip(0, 1);
 	var metal = sdgmetal.clip(0, 1);
@@ -66,7 +69,7 @@ SynthDef(name, { |out, sustain = 2.1, pan = 0.5, freq = 261.6256, accelerate = 0
 	sig = (sig * 4).max(sig * 0.1);	// the 808's swing VCA: one half-wave much louder
 	sig = sig / (1 + sig.abs);
 	sig = HPF.ar(HPF.ar(LeakDC.ar(sig), hp), hp);
-	Out.ar(out, DirtPan.ar(sig * level * 2.43, ~dirt.numChannels, pan));
+	Out.ar(out, DirtPan.ar(sig * level * 2.43 * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

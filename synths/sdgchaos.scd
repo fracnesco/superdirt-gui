@@ -16,6 +16,7 @@
 //   sdgtail    0 to 1                a comb at the pitch rings the noise, up to half a second
 //   sdgdrive   0 to 1                saturation, then folding past 0.5
 //   sdgbits    0 to 1                bit and sample-rate crush, 0 clean
+//   sdglevel   -36 to 6 dB           its level, 0 as measured
 //
 // presets, by n: 0 glitch snare, 1 digital hat, 2 broken kick, 3 crackle, 4 gendy tom,
 // 5 static, 6 gendy kick, 7 logistic open hat, 8 broken clap, 9 digital rim. note tunes
@@ -29,7 +30,7 @@
 var name = \sdgchaos;
 SynthDef(name, { |out, sustain = 2.5, pan = 0.5, freq = 261.6256, accelerate = 0,
 	sdgcolor = 0.33, sdgsnap = 0.6, sdgfreq = 190, sdgtone = 0.55, sdgdecay = 0.12, sdgnoise = 0.18,
-	sdgpunch = 12, sdgbend = 0.03, sdgindex = 0, sdgtail = 0.25, sdgdrive = 0.2, sdgbits = 0.3|
+	sdgpunch = 12, sdgbend = 0.03, sdgindex = 0, sdgtail = 0.25, sdgdrive = 0.2, sdgbits = 0.3, sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the voice's own pitch
 	var tone = sdgtone.clip(0, 1);
 	var snap = sdgsnap.clip(0, 1);
@@ -72,7 +73,7 @@ SynthDef(name, { |out, sustain = 2.5, pan = 0.5, freq = 261.6256, accelerate = 0
 		(Latch.ar(sig, Impulse.ar(SampleRate.ir * 0.5 * (2 ** (bits * -4))))
 			* (2 ** (15 - (bits * 13)))).round / (2 ** (15 - (bits * 13)))]);
 	sig = LeakDC.ar(sig, 0.999) * 0.6;	// folding and crushing noise leave DC; a slow LeakDC spares the kick
-	Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan, env));
+	Out.ar(out, DirtPan.ar(sig * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan, env));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

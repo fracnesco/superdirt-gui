@@ -8,6 +8,8 @@
 //   sdgcolor   0.05 to 1    the upper tone, 1 + color times the lower: 0.48 the 808, 1 an octave
 //   sdgmetal   0 to 1       the two rung against each other: 0 a clean pair, 1 clank
 //   sdgclick   0 to 1       how far the first 12 ms stand out over the tail
+//   sdgtune    -24 to 24 semitones  tunes it like note does, on top of note
+//   sdglevel   -36 to 6 dB  its level, 0 as measured
 //
 // presets, by n: 0 808, 1 808 short, 2 agogo, 3 bell, 4 clank, 5 808 long, 6 fifth,
 // 7 tin can, 8 gamelan, 9 two-tone. note tunes it in semitones from the 808's 558 Hz;
@@ -20,8 +22,9 @@
 (
 var name = \sdgcowbell;
 SynthDef(name, { |out, sustain = 3.2, pan = 0.5, freq = 261.6256, accelerate = 0,
-	sdgdecay = 0.6, sdgtone = 0.45, sdgcolor = 0.476, sdgmetal = 0, sdgclick = 0.85|
-	var tune = freq / 261.6256;	// note 0 is the 808's own pitch
+	sdgdecay = 0.6, sdgtone = 0.45, sdgcolor = 0.476, sdgmetal = 0, sdgclick = 0.85,
+	sdgtune = 0, sdglevel = 0|
+	var tune = freq / 261.6256 * sdgtune.clip(-24, 24).midiratio;	// note 0 is the 808's own pitch
 	var decay = sdgdecay.clip(0.05, 3);
 	var tone = sdgtone.clip(0, 1);
 	var metal = sdgmetal.clip(0, 1);
@@ -41,7 +44,7 @@ SynthDef(name, { |out, sustain = 3.2, pan = 0.5, freq = 261.6256, accelerate = 0
 	sig = HPF.ar(HPF.ar(sig, (f1 * 0.7).max(150)), (f1 * 0.7).max(150));
 	sig = LeakDC.ar(sig) * env * 1.6;
 	sig = (sig * 0.5).tanh * 2;	// only the extremes reach this
-	Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan));
+	Out.ar(out, DirtPan.ar(sig * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

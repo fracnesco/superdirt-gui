@@ -19,6 +19,7 @@
 //   sdgtone      0 to 1             the filter, from the pitch to 16 times it
 //   sdgclick     0 to 1             a knock: the strike's own hollow modes
 //   sdgdrive     0 to 1             how hard it is squashed at the end
+//   sdglevel     -36 to 6 dB        its level, 0 as measured
 //
 // presets, by n: 0 bubble, 1 latex snap, 2 squeak, 3 plastic clank, 4 drip, 5 rubber,
 // 6 cork pop, 7 balloon rub, 8 boing, 9 bottle tap. note tunes it in semitones; legato
@@ -33,7 +34,7 @@ var name = \sdgplastic;
 SynthDef(name, { |out, sustain = 2.6, pan = 0.5, freq = 261.6256, accelerate = 0,
 	sdgfreq = 600, sdgdecay = 0.07, sdgatk = 0.0005, sdgpunch = 0, sdgbend = 0.02,
 	sdgrise = 14, sdgwobble = 0, sdgslip = 0, sdgcolor = 0.5, sdgratio = 1.5,
-	sdgindex = 0, sdgwavefold = 0, sdgq = 0.2, sdgtone = 0.5, sdgclick = 0, sdgdrive = 0.2|
+	sdgindex = 0, sdgwavefold = 0, sdgq = 0.2, sdgtone = 0.5, sdgclick = 0, sdgdrive = 0.2, sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the voice's own pitch
 	var decay = sdgdecay.clip(0.005, 2), atk = sdgatk.clip(0.0005, 0.5);
 	var env = EnvGen.ar(Env.perc(atk, decay, 1, -5), doneAction: 2);
@@ -64,7 +65,7 @@ SynthDef(name, { |out, sustain = 2.6, pan = 0.5, freq = 261.6256, accelerate = 0
 	sig = (sig * drive).tanh / drive.tanh;
 	// a short hit is played hotter, so that the knob changes length more than loudness
 	sig = sig * 0.45 * (0.15 / (atk + decay)).clip(1, 6).sqrt;
-	Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan, env));
+	Out.ar(out, DirtPan.ar(sig * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan, env));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

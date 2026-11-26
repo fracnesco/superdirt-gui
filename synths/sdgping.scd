@@ -13,6 +13,8 @@
 //   sdgratio   0.25 to 8             the FM's modulator, as a ratio of the pitch
 //   sdgcolor   0 to 1                rattle: the resonators are hit again and again while they ring
 //   sdgclick   0 to 1                a short noisy tick on top
+//   sdgfmtime  0.05 to 2             how long the FM's brightness lasts, as a share of the decay
+//   sdglevel   -36 to 6 dB           its level, 0 as measured
 //
 // presets, by n: 0 blip, 1 droplet, 2 metal tick, 3 wood, 4 zap, 5 rubber, 6 sonar,
 // 7 laser, 8 bar, 9 glitch rattle. note tunes it in semitones from its own pitch;
@@ -26,7 +28,8 @@
 var name = \sdgping;
 SynthDef(name, { |out, sustain = 3, pan = 0.5, freq = 261.6256, accelerate = 0,
 	sdgfreq = 1200, sdgdecay = 0.09, sdgpunch = 12, sdgbend = 0.025, sdgmetal = 0.15,
-	sdgtone = 0.8, sdgindex = 0, sdgratio = 1.41, sdgcolor = 0, sdgclick = 0|
+	sdgtone = 0.8, sdgindex = 0, sdgratio = 1.41, sdgcolor = 0, sdgclick = 0,
+	sdgfmtime = 0.5, sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the voice's own pitch
 	var dec = sdgdecay.clip(0.005, 2);
 	var tone = sdgtone.clip(0, 1);
@@ -54,7 +57,7 @@ SynthDef(name, { |out, sustain = 3, pan = 0.5, freq = 261.6256, accelerate = 0,
 	// FM on the main resonator: a decaying FM sine standing in for it (Ringz only retunes once a block)
 	var fmEnv = EnvGen.ar(Env([1, 0.001], [dec], \exp));
 	var fm = SinOsc.ar(pitch, (SinOsc.ar((pitch * sdgratio.clip(0.25, 8)).min(nyq)) * index
-		* EnvGen.ar(Env([1, 0.05], [dec * 0.5], \exp))) + 0.5pi) * fmEnv * 2;
+		* EnvGen.ar(Env([1, 0.05], [dec * sdgfmtime.clip(0.05, 2)], \exp))) + 0.5pi) * fmEnv * 2;
 	// a whole-number ratio puts a sideband on 0 Hz (DC 0.018 at sdgratio 1). it lasts as long as the
 	// ring, too short for LeakDC, which only smears it: a high pass under the pitch takes it
 	var main = XFade2.ar(rings[0], HPF.ar(fm, (pitch * 0.3).max(20)), (index.min(1) * 2 - 1));
@@ -62,7 +65,7 @@ SynthDef(name, { |out, sustain = 3, pan = 0.5, freq = 261.6256, accelerate = 0,
 	var sig = (main + rings[1] + rings[2]) * 0.8 / (1 + (tone * (amps[1] + amps[2])));
 	sig = sig + (HPF.ar(WhiteNoise.ar, 2500) * EnvGen.ar(Env.perc(0.0002, 0.003)) * sdgclick.clip(0, 1) * 0.6);
 	sig = sig.tanh;	// a noise burst or a rattle can ring a Ringz past 2
-	Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan, env));
+	Out.ar(out, DirtPan.ar(sig * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan, env));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

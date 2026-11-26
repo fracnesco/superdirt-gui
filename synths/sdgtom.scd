@@ -11,6 +11,7 @@
 //   sdgclick   0 to 1             the stick
 //   sdgtone    0 to 1             dark to bright: the stick, the noise and the 909 body
 //   sdgcolor   0 to 1             0 the 808's sine, 1 the 909's rounded triangle
+//   sdglevel   -36 to 6 dB        its level, 0 as measured
 //
 // expression:
 //   vel   sdgtone   -0.2..+0.1
@@ -32,7 +33,7 @@
 var name = \sdgtom;
 SynthDef(name, { |out, sustain = 2.5, pan = 0.5, freq = 261.6256, accelerate = 0,
 	sdgfreq = 90, sdgdecay = 0.6, sdgpunch = 4, sdgbend = 0.08, sdgsnap = 0.12,
-	sdgclick = 0.2, sdgtone = 0.3, sdgcolor = 0|
+	sdgclick = 0.2, sdgtone = 0.3, sdgcolor = 0, sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the voice's own pitch
 	var decay = sdgdecay.clip(0.05, 2);
 	var tone = sdgtone.clip(0, 1);
@@ -53,7 +54,7 @@ SynthDef(name, { |out, sustain = 2.5, pan = 0.5, freq = 261.6256, accelerate = 0
 	// as the kick: a short ring reads quieter than a long one at the same peak
 	var level = 0.62 * (0.6 / decay).pow(0.3).clip(0.8, 1.8);
 	EnvGen.kr(Env([0, 0], [decay * 1.2 + 0.01]), doneAction: 2);
-	Out.ar(out, DirtPan.ar(sig * level, ~dirt.numChannels, pan));
+	Out.ar(out, DirtPan.ar(sig * level * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

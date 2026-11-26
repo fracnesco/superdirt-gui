@@ -12,6 +12,7 @@
 //   sdgpunch   0 to 24 semitones  a hard hit stretches the skin: the pitch starts this far up
 //   sdgbend    0.001 to 1 s       how long it takes to settle
 //   sdgsnap    0 to 1             snare wires that rattle as long as the body rings
+//   sdglevel   -36 to 6 dB        its level, 0 as measured
 //
 // presets, by n: 0 drum (a tom-like skin), 1 marimba, 2 glass, 3 metal plate, 4 tabla,
 // 5 wood, 6 vibes, 7 kalimba, 8 steel pan, 9 snare drum. note tunes it in semitones
@@ -49,7 +50,7 @@ var bessel = [
 ];
 SynthDef(name, { |out, sustain = 8, pan = 0.5, freq = 261.6256, accelerate = 0,
 	sdgfreq = 110, sdgdecay = 0.6, sdgmetal = 0.25, sdgcolor = 0.4, sdgtone = 0.5,
-	sdgpunch = 2, sdgbend = 0.06, sdgsnap = 0|
+	sdgpunch = 2, sdgbend = 0.06, sdgsnap = 0, sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the voice's own pitch
 	var decay = sdgdecay.clip(0.05, 6);
 	var m = sdgmetal.clip(0, 1) * 4;
@@ -84,7 +85,7 @@ SynthDef(name, { |out, sustain = 8, pan = 0.5, freq = 261.6256, accelerate = 0,
 	var sig = (body + wires) * 0.42 * norm * (((f / 80).max(1)) ** -0.4);
 	sig = (sig * (1 / 1.4)).tanh * 1.4;	// a soft ceiling: no setting goes over -8 dBFS at gain 1
 	DetectSilence.ar(sig + Impulse.ar(0), 0.0001, 0.1, doneAction: 2);
-	Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan));
+	Out.ar(out, DirtPan.ar(sig * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

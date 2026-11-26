@@ -20,6 +20,7 @@
 //   sdgcount   1 to 8             the noise comes as this many bursts, 11 ms apart: a clap
 //   sdgclick   0 to 1             the click at the strike
 //   sdgdrive   0 to 1             saturation
+//   sdglevel   -36 to 6 dB        its level, 0 as measured
 //
 // presets, by n: 0 FM kick, 1 FM snare, 2 FM tom, 3 FM clap, 4 FM metal, 5 perc (Cycles
 // PERC, a struck signpost), 6 FM hat, 7 FM zap, 8 FM rim, 9 FM hard kick. note tunes it
@@ -34,7 +35,7 @@ var name = \sdgfmdrum;
 SynthDef(name, { |out, sustain = 3.1, pan = 0.5, freq = 261.6256, accelerate = 0,
 	sdgfreq = 48, sdgdecay = 0.5, sdgpunch = 30, sdgbend = 0.035,
 	sdgratio = 1, sdgindex = 2.5, sdgcolor = 0.12, sdgfb = 0.15, sdgmetal = 0,
-	sdgsnap = 0, sdgnoise = 0.15, sdgtone = 0.5, sdgcount = 1, sdgclick = 0.25, sdgdrive = 0|
+	sdgsnap = 0, sdgnoise = 0.15, sdgtone = 0.5, sdgcount = 1, sdgclick = 0.25, sdgdrive = 0, sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the voice's own pitch
 	var decay = sdgdecay.clip(0.02, 3);
 	var snap = sdgsnap.clip(0, 1);
@@ -78,7 +79,7 @@ SynthDef(name, { |out, sustain = 3.1, pan = 0.5, freq = 261.6256, accelerate = 0
 	sig = LeakDC.ar(sig, 0.999);	// a sideband at 0 Hz: integer ratios put one on DC
 	sig = (sig * (1 / 1.4)).tanh * 1.4;	// a soft ceiling: no setting goes over -8 dBFS at gain 1
 	sig = sig * EnvGen.ar(Env([1, 1, 0], [total - 0.01, 0.01]), doneAction: 2);
-	Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan));
+	Out.ar(out, DirtPan.ar(sig * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an

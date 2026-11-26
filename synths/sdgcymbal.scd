@@ -14,6 +14,7 @@
 //   sdgclick   0 to 1           the stick's tick at the strike
 //   sdgdrive   0 to 1           saturation: trashier, a china
 //   sdgspread  0 to 1           stereo width of the wash
+//   sdglevel   -36 to 6 dB      its level, 0 as measured
 //
 // presets, by n: 0 ride, 1 crash, 2 china, 3 gong, 4 bell, 5 splash, 6 sizzle ride,
 // 7 swell, 8 dark crash, 9 singing bowl. note tunes it in semitones from its own pitch.
@@ -28,7 +29,7 @@
 var name = \sdgcymbal;
 SynthDef(name, { |out, sustain = 10.5, pan = 0.5, freq = 261.6256, accelerate = 0,
 	sdgfreq = 300, sdgdecay = 3, sdgcolor = 0.4, sdgmetal = 0.6, sdgtone = 0.6, sdgbloom = 0,
-	sdgratio = 1.41, sdgindex = 3, sdgclick = 0.3, sdgdrive = 0, sdgspread = 0.6|
+	sdgratio = 1.41, sdgindex = 3, sdgclick = 0.3, sdgdrive = 0, sdgspread = 0.6, sdglevel = 0|
 	var tune = freq / 261.6256;	// note 0 is the voice's own pitch
 	var decay = sdgdecay.clip(0.1, 8);
 	var color = sdgcolor.clip(0, 1);
@@ -70,7 +71,7 @@ SynthDef(name, { |out, sustain = 10.5, pan = 0.5, freq = 261.6256, accelerate = 
 	sig = HPF.ar(sig, (fp * 0.35).max(30));
 	sig = (sig * (1 / 1.4)).tanh * 1.4;	// a soft ceiling: no setting goes over -8 dBFS at gain 1
 	sig = sig * EnvGen.ar(Env([1, 1, 0], [total - 0.01, 0.01]), doneAction: 2);
-	Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan));
+	Out.ar(out, DirtPan.ar(sig * sdglevel.clip(-36, 6).dbamp, ~dirt.numChannels, pan));
 }).add;
 
 // presets: the sound library's events for this synth. useSynthDefSustain makes an
