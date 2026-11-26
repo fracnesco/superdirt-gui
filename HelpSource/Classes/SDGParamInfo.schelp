@@ -1,0 +1,67 @@
+TITLE:: SDGParamInfo
+summary:: one parameter of a content file as a row of the window's sound page: name, range as a scale, what it does
+categories:: Libraries>SuperDirtGUI
+related:: Classes/SDGWindow, Classes/SuperDirtGUI
+
+DESCRIPTION::
+The modules tab of link::Classes/SDGWindow:: shows the selected name's parameters one row each,
+as its file's header lists them (link::Classes/SuperDirtGUI#*fileNotes::): the name in the accent,
+the range drawn as a scale with its ends and unit, and what the parameter does, wrapped to the
+row. Drawn with Pen, so the three columns line up across the rows whatever the words are. For a
+synth the row has a knob and a value box at its left, and the scale carries a dot at the value:
+in the text colour as the preset left it, lit in the accent once it was moved (what copy writes).
+
+code::
+(
+var p = (name: \sdgcut, range: "30 to 18000 Hz", text: "the low pass");
+w = Window("a row", Rect(100, 100, 420, 60)).background_(Color.grey(0.16)).front;
+i = SDGParamInfo(w, p, ControlSpec(30, 18000, \exp), 70);
+i.view.bounds = Rect(8, 8, 400, 34);
+i.set(1400);
+)
+i.set(5000, true);   // moved from the preset: the dot lights
+::
+
+A range the header writes without two numbers ("default 0.5", "a menu") is written as it is in
+the scale's place.
+
+CLASSMETHODS::
+
+METHOD:: new
+ARGUMENT:: parent
+the view it goes into, or nil for a layout.
+ARGUMENT:: notes
+an Event code::(name:, range:, text:):: as link::Classes/SuperDirtGUI#*fileNotes:: lists one.
+ARGUMENT:: spec
+a link::Classes/ControlSpec:: for the scale, link::Classes/SDGWindow#*rangeSpec::, or nil.
+ARGUMENT:: nameWidth
+the name column's width, the same for every row of a page.
+
+METHOD:: rowHeight
+METHOD:: scaleWidth
+The row's height (34) and the scale's width (84), in pixels.
+
+METHOD:: short
+A number for the ends of a scale: 18000 is code::"18k"::, 0.05 code::"0.05"::.
+
+INSTANCEMETHODS::
+
+METHOD:: view
+The link::Classes/UserView::; the object answers code::asView:: too, for a layout.
+
+METHOD:: set
+The value the dot stands at, and whether it is away from where it started.
+ARGUMENT:: v
+ARGUMENT:: isMoved
+
+METHOD:: value
+METHOD:: moved
+The two apart.
+
+METHOD:: unit
+What follows the numbers of the range, code::"Hz"::; empty without one.
+
+METHOD:: notes
+METHOD:: spec
+METHOD:: nameWidth
+As given.
