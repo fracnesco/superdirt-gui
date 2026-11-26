@@ -7,5 +7,5 @@
 	license: "MIT",
 	copyright: "Copyright (c) 2026 Francesco Corvi",
 	schelp: "HelpSource",
-	dependencies: ["SuperDirt", "https://github.com/fracnesco/sc-sample-editor.git"]
+	dependencies: ["SuperDirt", "https://github.com/fracnesco/sc-sample-editor.git", "https://github.com/fracnesco/sc-synth-kit.git", "https://github.com/fracnesco/sc-drum-machine.git"]
 )

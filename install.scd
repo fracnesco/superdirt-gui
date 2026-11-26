@@ -46,6 +46,8 @@
 var quarks = [
 	["https://github.com/fracnesco/superdirt-gui.git", \SuperDirtGUI],
 	["https://github.com/fracnesco/sc-sample-editor.git", \SampleEditor],
+	["https://github.com/fracnesco/sc-synth-kit.git", \SynthVoice],		// the synth voices and their windows
+	["https://github.com/fracnesco/sc-drum-machine.git", \DrumMachine],	// the fifteen drum voices (sdgkick ...)
 	["https://github.com/fracnesco/sc-bus-manager.git", \BusManager],
 	["https://github.com/fracnesco/sc-recorder.git", \BusRecorder],
 	["https://github.com/fracnesco/sc-digit-drag.git", \DigitDrag],
@@ -135,6 +137,8 @@ var have = { |names| names.every { |n| n.asSymbol.asClass.notNil } };
 	["BusRecorder", [\BusRecorder]],
 	["DigitDrag", [\DigitDrag]],
 	["ServerPanel", [\ServerPanel]],
+	["SynthKit", [\SynthVoice, \SynthVoiceWindow]],
+	["DrumMachine", [\DrumMachine, \DMKick]],
 	["FxKit", [\FxUnit, \FxParamUnit]],
 	["ParaEQ", [\ParaEQ]],
 	["Compressor", [\Compressor]],

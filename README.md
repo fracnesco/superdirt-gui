@@ -295,7 +295,10 @@ d2 $ s "sdgfm:1" # note "c6 e6 g6"              -- the FM bell
 
 Select a synth in the window's modules tab to try them: a preview with a knob per parameter, a
 note, the preset menu, play, random, and copy, which puts what you dialed on the clipboard as a
-line of Tidal. save as... keeps it as a preset of your own, on your machine.
+line of Tidal. save as... keeps it as a preset of your own, on your machine. window... opens the
+synth in a window of its own (sc-synth-kit's, with sc-fx-kit's knobs): a display of what the
+knobs do, four macros, a morph between two presets, vary, and the presets as pads or beside a
+keyboard - to explore it and save new ones.
 
 ## The drum machine
 
@@ -325,6 +328,18 @@ cymbals, percussion, effects, and stacked, reversed and crushed hits with four o
 ```supercollider
 // sdgbd, sdgsd, sdghh, sdgperc, sdgfx, sdgresamp are loaded with the rest when ~sdg is made;
 // SuperDirtGUI.loadOwnSamples = false, before SuperDirtGUI(~dirt), leaves them out
+```
+
+The voices themselves live in their own quark, [sc-drum-machine](https://github.com/fracnesco/sc-drum-machine),
+installed with SuperDirtGUI: each is a class (`DMKick` for `sdgkick` ...) built on
+[sc-synth-kit](https://github.com/fracnesco/sc-synth-kit), and the files in `synths/` hand them to
+SuperDirt under their Tidal names, sounding exactly as before. The same voices play without
+SuperDirt too:
+
+```supercollider
+DrumMachine.add(s);                   // every voice's solo def
+DMKick.play((n: 1, note: -2));        // preset 1, two semitones down
+DMSnare.gui;                          // its window, the same as window... in the modules tab
 ```
 
 Each voice's file lists its presets and its words; `examples/tidal/lessons/16-drums-classic.tidal` to
