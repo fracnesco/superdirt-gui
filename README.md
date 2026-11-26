@@ -763,6 +763,7 @@ mouse wheel where it says two fingers.
 | [synths/sdgfm.scd](synths/sdgfm.scd) | two-operator FM: electric piano, bells, metal, `sdgfm` |
 | [synths/sdgreese.scd](synths/sdgreese.scd) | a reese bass: beating saws over a clean sine, `sdgreese` |
 | [synths/sdgsub.scd](synths/sdgsub.scd) | a sub bass with a drop in pitch at the front, `sdgsub` |
+| [synths/sdgcollide.scd](synths/sdgcollide.scd) | modal synthesis after Ableton's Collision: a mallet or a bow on one or two resonating objects - bar, marimba, string, membrane, plate, pipe, tube - side by side or a bar over its tube, `sdgcollide` |
 | [synths/sdgkick.scd](synths/sdgkick.scd), [sdgsnare](synths/sdgsnare.scd), [sdgclap](synths/sdgclap.scd), [sdgtom](synths/sdgtom.scd), [sdghat](synths/sdghat.scd), [sdgrim](synths/sdgrim.scd), [sdgcowbell](synths/sdgcowbell.scd) | drum voices after the 808, 909 and 606, with presets |
 | [synths/sdgfmdrum.scd](synths/sdgfmdrum.scd), [sdgcymbal](synths/sdgcymbal.scd), [sdgmodal](synths/sdgmodal.scd) | an FM drum kit, cymbals and bells, a struck object whose material is a knob |
 | [synths/sdgplastic.scd](synths/sdgplastic.scd), [sdgslam](synths/sdgslam.scd) | hyper-real hits: bubbles, latex, squeaks, and a kick limited flat |
