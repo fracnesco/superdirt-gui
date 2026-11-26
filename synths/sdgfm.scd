@@ -6,6 +6,12 @@
 //   sdgindex   0 to 10       how much it modulates: 0 a sine, 1 warm, 5 and up harsh
 //   sdgdecay   0.01 to 4 s   how fast the brightness dies
 //   sdgdetune  0 to 1        two carriers apart for a chorus, one each ear
+//   sdgfloor   0 to 1        what is left of the index after the decay: 0.1 as made
+//   sdgcarrier  0.5 to 2 x   the carrier's own ratio to the note
+//   sdgfb      0 to 1        the modulator feeding back on itself: brighter, then rough
+//   sdgkeyk    0 to 1        key scaling: high notes get less index, low ones more
+//   sdgtone    100 to 20000 Hz  a low pass after it, open at 20 kHz
+//   sdgwobble  0 to 1        a slow wobble in the index
 //
 // expression:
 //   vel   sdgindex  x0.4..x1.3
@@ -23,13 +29,22 @@
 // examples/tidal/lessons/14-synths.tidal plays it.
 (
 SynthDef(\sdgfm, { |out, sustain = 1, pan = 0.5, freq = 440, accelerate = 0,
-	sdgratio = 1, sdgindex = 1.5, sdgdecay = 0.4, sdgdetune = 0.1|
+	sdgratio = 1, sdgindex = 1.5, sdgdecay = 0.4, sdgdetune = 0.1,
+	sdgfloor = 0.1, sdgcarrier = 1, sdgfb = 0, sdgkeyk = 0, sdgtone = 20000, sdgwobble = 0|
 	var env = EnvGen.ar(Env([0, 1, 0], [0.002, (sustain - 0.002).max(0.001)], -3), doneAction: 2);
-	var bright = EnvGen.ar(Env([1, 0.1], [sdgdecay], -4));
+	// the brightness falls to sdgfloor of the index (a tenth, as made) in sdgdecay
+	var bright = EnvGen.ar(Env([1, sdgfloor.clip(0, 1)], [sdgdecay], -4));
 	var pitch = freq * Line.kr(1, 1 + accelerate, sustain);
-	var modulator = SinOsc.ar(pitch * sdgratio) * sdgindex * bright;
-	var sig = SinOsc.ar(pitch * ([-0.2, 0.2] * sdgdetune).midiratio, modulator);
+	// key scaling: the index falls by (c5 / pitch) ** sdgkeyk above c5, rises below; 0 as made
+	var keyed = (261.6256 / pitch) ** sdgkeyk.clip(0, 1);
+	var wobble = 1 + (SinOsc.kr(0.31, 0.5pi) * sdgwobble.clip(0, 1) * 0.5);
+	// the modulator feeding back on itself: a plain sine at 0, as made
+	var plain = SinOsc.ar(pitch * sdgratio), fed = SinOscFB.ar(pitch * sdgratio, sdgfb.clip(0, 1) * 1.4);
+	var modulator = (plain + ((fed - plain) * (sdgfb > 0))) * sdgindex * bright * keyed * wobble;
+	var sig = SinOsc.ar(pitch * sdgcarrier.clip(0.25, 4) * ([-0.2, 0.2] * sdgdetune).midiratio, modulator);
 	sig = sig * 0.7;
+	// a low pass after it: a second, safe handle on brightness; out of the way at 20 kHz
+	sig = sig + ((LPF.ar(sig, sdgtone.clip(100, 20000)) - sig) * (sdgtone < 19999));
 	Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan, env));
 }).add;
 // the presets, by n: note plays the pitch, n picks one of these

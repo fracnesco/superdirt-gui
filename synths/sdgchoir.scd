@@ -9,6 +9,8 @@
 //   sdgrate    0.1 to 12 Hz      vibrato speed
 //   sdgatk     0 to 4 s          attack
 //   sdgrel     0 to 4 s          release
+//   sdgcurve   -8 to 8           the release's bend: -2 rounded (as made), 0 straight
+//   sdgformant  0.5 to 2 x       moves the three formants: under 1 a bigger, darker singer, over 1 a smaller one
 //
 // presets, by n: 0 ahh, 1 ooh, 2 eeh, 3 cathedral, 4 whisper, 5 solo voice, 6 big
 // chorus, 7 staccato, 8 slow swell, 9 robot. a pattern's n picks one of them and note
@@ -23,15 +25,18 @@
 // examples/tidal/lessons/14-synths.tidal plays it.
 (
 SynthDef(\sdgchoir, { |out, sustain = 2, pan = 0.5, freq = 440, accelerate = 0,
-	sdgvowel = 0, sdgbreath = 0.15, sdgdetune = 0.3, sdgvib = 0.08, sdgrate = 4.8, sdgatk = 0.5, sdgrel = 0.7|
+	sdgvowel = 0, sdgbreath = 0.15, sdgdetune = 0.3, sdgvib = 0.08, sdgrate = 4.8, sdgatk = 0.5, sdgrel = 0.7,
+	sdgcurve = -2, sdgformant = 1|
 	var atk = sdgatk.max(0.001), rel = sdgrel.max(0.005);
 	var fit = (sustain / (atk + rel)).min(1);
-	var env = EnvGen.ar(Env([0, 1, 1, 0], [atk * fit, (sustain - ((atk + rel) * fit)).max(0), rel * fit], [2, 0, -2]), doneAction: 2);
+	// sdgcurve bends the release (and the attack the other way): -2 as it always was
+	var curve = sdgcurve.clip(-8, 8);
+	var env = EnvGen.ar(Env([0, 1, 1, 0], [atk * fit, (sustain - ((atk + rel) * fit)).max(0), rel * fit], [curve.neg, 0, curve]), doneAction: 2);
 	var pitch = freq * Line.kr(1, 1 + accelerate, sustain);
 	var which = sdgvowel.clip(0, 4);
 	// three formants of a, e, i, o, u, in Hz
 	var formants = #[[800, 400, 300, 450, 325], [1150, 1700, 1870, 800, 700], [2800, 2600, 3000, 2830, 2530]].collect { |row|
-		LinSelectX.kr(which, row)
+		LinSelectX.kr(which, row) * sdgformant.clip(0.5, 2) // 1: the formants as they were
 	};
 	var side = {
 		var voices = 3.collect {

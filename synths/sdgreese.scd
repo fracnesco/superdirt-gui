@@ -9,6 +9,8 @@
 //   sdgenv     0 to 1            how far each note opens the filter (6 octaves at 1)
 //   sdgdecay   0.01 to 2 s       how fast it closes again
 //   sdgdrive   0 to 1            saturation
+//   sdgkey     0 to 1            keytrack: 1 moves the cutoff an octave per octave around c5
+//   sdgdrift   0 to 1            the saws wander slowly in pitch, up to a fifth of a semitone
 //
 // presets, by n: 0 reese, 1 slow beat, 2 nasty, 3 sub heavy, 4 growl, 5 bright,
 // 6 pluck, 7 wide, 8 clean, 9 acid. a pattern's n picks one of them and note plays the
@@ -20,14 +22,18 @@
 // examples/tidal/lessons/14-synths.tidal plays it.
 (
 SynthDef(\sdgreese, { |out, sustain = 0.5, pan = 0.5, freq = 55, accelerate = 0,
-	sdgdetune = 0.2, sdgsub = 0.6, sdgcut = 500, sdgq = 0.2, sdgenv = 0.2, sdgdecay = 0.2, sdgdrive = 0.4|
+	sdgdetune = 0.2, sdgsub = 0.6, sdgcut = 500, sdgq = 0.2, sdgenv = 0.2, sdgdecay = 0.2, sdgdrive = 0.4,
+	sdgkey = 0, sdgdrift = 0|
 	var env = EnvGen.ar(Env([0, 1, 1, 0], [0.004, (sustain - 0.024).max(0.001), 0.02]), doneAction: 2);
 	var sweep = EnvGen.ar(Env.perc(0.001, sdgdecay, 1, -4));
 	var pitch = freq * Line.kr(1, 1 + accelerate, sustain);
-	var cutoff = sdgcut * (2 ** (sdgenv * 6 * sweep));
+	// keytrack: 1 moves the cutoff an octave per octave around c5; 0, as before, not at all
+	var cutoff = sdgcut * (2 ** (sdgenv * 6 * sweep)) * ((pitch / 261.6256) ** sdgkey.clip(0, 1));
+	// each saw drifts on a slow sine of its own; at 0 every factor is exactly 1
+	var drift = { |rate, phase| (SinOsc.kr(rate, phase) * sdgdrift.clip(0, 1) * 0.2).midiratio };
 	var saws = [
-		Saw.ar(pitch * sdgdetune.midiratio) + Saw.ar(pitch * (sdgdetune * -0.6).midiratio),
-		Saw.ar(pitch * sdgdetune.neg.midiratio) + Saw.ar(pitch * (sdgdetune * 0.6).midiratio)
+		Saw.ar(pitch * sdgdetune.midiratio * drift.(0.071, 0)) + Saw.ar(pitch * (sdgdetune * -0.6).midiratio * drift.(0.113, 1)),
+		Saw.ar(pitch * sdgdetune.neg.midiratio * drift.(0.089, 2)) + Saw.ar(pitch * (sdgdetune * 0.6).midiratio * drift.(0.131, 3))
 	] * 0.5;
 	var sig = MoogFF.ar(saws, cutoff.clip(30, 18000), sdgq.clip(0, 1) * 3.6);
 	sig = sig + (SinOsc.ar(pitch) * sdgsub); // down the middle, so the low end stays mono

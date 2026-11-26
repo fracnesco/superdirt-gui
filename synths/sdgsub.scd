@@ -5,6 +5,10 @@
 //   sdgpunch  0 to 24 semitones  how far above the note it starts
 //   sdgdecay  0.01 to 0.5 s      how fast it falls to the note
 //   sdgdrive  0 to 1             saturation, 0 a clean sine, 1 nearly a square
+//   sdgupper  0 to 1             a sine an octave up, under the drive: small speakers hear it
+//   sdgtone   100 to 8000 Hz     the low pass after the drive, 1500 as made
+//   sdgatk    0.001 to 2 s       attack, 2 ms as made
+//   sdgrel    0.005 to 4 s       release, 20 ms as made (the note's sustain still ends it)
 //
 // presets, by n: 0 sub, 1 clean sine, 2 808 bass, 3 punchy, 4 dirty, 5 square, 6 slow
 // drop, 7 click, 8 warm, 9 dive. a pattern's n picks one of them and note plays the
@@ -16,12 +20,14 @@
 // examples/tidal/lessons/14-synths.tidal plays it.
 (
 SynthDef(\sdgsub, { |out, sustain = 0.5, pan = 0.5, freq = 55, accelerate = 0,
-	sdgpunch = 7, sdgdecay = 0.04, sdgdrive = 0.2|
-	var env = EnvGen.ar(Env([0, 1, 1, 0], [0.002, (sustain - 0.022).max(0.001), 0.02]), doneAction: 2);
+	sdgpunch = 7, sdgdecay = 0.04, sdgdrive = 0.2, sdgupper = 0, sdgtone = 1500, sdgatk = 0.002, sdgrel = 0.02|
+	var atk = sdgatk.clip(0.001, 2), rel = sdgrel.clip(0.005, 4);
+	// written so that the defaults give exactly the old 2 ms / 20 ms envelope
+	var env = EnvGen.ar(Env([0, 1, 1, 0], [atk, (sustain - 0.022 - (atk - 0.002) - (rel - 0.02)).max(0.001), rel]), doneAction: 2);
 	var pitch = freq * Line.kr(1, 1 + accelerate, sustain) * XLine.kr(sdgpunch.midiratio, 1, sdgdecay);
-	var sig = SinOsc.ar(pitch);
+	var sig = SinOsc.ar(pitch) + (SinOsc.ar(pitch * 2) * sdgupper.clip(0, 1) * 0.5);
 	sig = (sig * (1 + (sdgdrive * 6))).tanh;
-	sig = LPF.ar(sig, 1500) * 0.8;
+	sig = LPF.ar(sig, sdgtone.clip(100, 8000)) * 0.8;
 	Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan, env));
 }).add;
 // the presets, by n: note plays the pitch, n picks one of these

@@ -14,6 +14,9 @@
 //   sdgvibdelay  0 to 2 s             how long a note holds before the vibrato comes in
 //   sdgslide     -24 to 24 semitones  a note starts this far away and glides home
 //   sdgglide     0.01 to 1 s          how long that glide takes
+//   sdgkey       0 to 1               keytrack: 1 moves the cutoff an octave per octave around c5
+//   sdgatk       0.001 to 2 s         attack (4 ms as made)
+//   sdgrel       0.005 to 2 s         release (20 ms as made)
 //
 // presets, by n: 0 mono lead, 1 fat saw, 2 singing, 3 squelchy, 4 soft, 5 screaming,
 // 6 bass lead, 7 brass, 8 pluck, 9 slow glide. a pattern's n picks one of them and note
@@ -28,12 +31,15 @@
 (
 SynthDef(\sdglead, { |out, sustain = 0.5, pan = 0.5, freq = 440, accelerate = 0,
 	sdgdetune = 0.2, sdgsquare = 0.2, sdgcut = 1200, sdgq = 0.3, sdgenv = 0.4, sdgdecay = 0.25,
-	sdgdrive = 0.3, sdgvib = 0, sdgrate = 5.5, sdgvibdelay = 0.25, sdgslide = 0, sdgglide = 0.06|
-	var env = EnvGen.ar(Env([0, 1, 1, 0], [0.004, (sustain - 0.024).max(0.001), 0.02]), doneAction: 2);
+	sdgdrive = 0.3, sdgvib = 0, sdgrate = 5.5, sdgvibdelay = 0.25, sdgslide = 0, sdgglide = 0.06,
+	sdgkey = 0, sdgatk = 0.004, sdgrel = 0.02|
+	var atk = sdgatk.clip(0.001, 2), rel = sdgrel.clip(0.005, 2);
+	var env = EnvGen.ar(Env([0, 1, 1, 0], [atk, (sustain - (atk + rel)).max(0.001), rel]), doneAction: 2);
 	var sweep = EnvGen.ar(Env.perc(0.001, sdgdecay, 1, -4));
 	var wobble = SinOsc.kr(sdgrate) * sdgvib * EnvGen.kr(Env([0, 0, 1], [sdgvibdelay, 0.2]));
 	var pitch = freq * Line.kr(1, 1 + accelerate, sustain) * XLine.kr(sdgslide.midiratio, 1, sdgglide) * wobble.midiratio;
-	var cutoff = sdgcut * (2 ** (sdgenv * 6 * sweep));
+	// keytrack: 1 moves the cutoff an octave per octave around c5; 0, as before, not at all
+	var cutoff = sdgcut * (2 ** (sdgenv * 6 * sweep)) * ((pitch / 261.6256) ** sdgkey.clip(0, 1));
 	var sig = Saw.ar(pitch * (sdgdetune * 0.5).midiratio) + Saw.ar(pitch * (sdgdetune * -0.5).midiratio);
 	sig = (sig * 0.5) + (Pulse.ar(pitch * 0.5) * sdgsquare);
 	sig = MoogFF.ar(sig, cutoff.clip(30, 18000), sdgq.clip(0, 1) * 3.6);

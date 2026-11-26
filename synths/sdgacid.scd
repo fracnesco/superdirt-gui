@@ -10,6 +10,9 @@
 //   sdgslide   -24 to 24 semitones  a note starts this far away and glides home
 //   sdgglide   0.01 to 1 s          how long that glide takes
 //   sdgwave    0 to 1               0 a saw, 1 a square
+//   sdgkey     0 to 1               keytrack: 1 moves the cutoff an octave per octave around c5
+//   sdgcurve   -8 to 8              the filter envelope's bend: -4 as made, 0 straight
+//   sdgdrive   0 to 1               saturation after the filter: 0.5 as made, 0 clean, 1 hard
 //
 // expression:
 //   vel   sdgenv    -0.25..+0.15
@@ -33,14 +36,21 @@
 (
 SynthDef(\sdgacid, { |out, sustain = 0.2, pan = 0.5, freq = 110, accelerate = 0,
 	sdgcut = 300, sdgq = 0.6, sdgenv = 0.6, sdgdecay = 0.15, sdgaccent = 0,
-	sdgslide = 0, sdgglide = 0.06, sdgwave = 0|
+	sdgslide = 0, sdgglide = 0.06, sdgwave = 0, sdgkey = 0, sdgcurve = -4, sdgdrive = 0.5|
 	var env = EnvGen.ar(Env([0, 1, 1, 0], [0.002, (sustain - 0.012).max(0.001), 0.01]), doneAction: 2);
-	var sweep = EnvGen.ar(Env.perc(0.001, sdgdecay * (1 - (sdgaccent * 0.5)), 1, -4));
+	var sweep = EnvGen.ar(Env.perc(0.001, sdgdecay * (1 - (sdgaccent * 0.5)), 1, sdgcurve.clip(-8, 8)));
 	var pitch = freq * Line.kr(1, 1 + accelerate, sustain) * XLine.kr(sdgslide.midiratio, 1, sdgglide);
-	var cutoff = sdgcut * (2 ** ((sdgenv + (sdgaccent * 0.4)) * 6 * sweep));
+	// keytrack: 1 moves the cutoff an octave per octave around c5; 0, as before, not at all
+	var cutoff = sdgcut * (2 ** ((sdgenv + (sdgaccent * 0.4)) * 6 * sweep)) * ((pitch / 261.6256) ** sdgkey.clip(0, 1));
 	var sig = XFade2.ar(Saw.ar(pitch), Pulse.ar(pitch), sdgwave * 2 - 1);
 	sig = MoogFF.ar(sig, cutoff.clip(30, 18000), sdgq.clip(0, 1) * 3.6);
-	sig = (sig * (1.5 + sdgq + sdgaccent)).tanh * (1.65 + (sdgaccent * 0.9));
+	// drive: 0.5 is the saturation it always had, 0 none (the same small-signal level),
+	// above 0.5 up to four times as hard, its level kept
+	sig = {
+		var g = 1.5 + sdgq + sdgaccent, d = sdgdrive.clip(0, 1), wet = (d / 0.5).min(1), k = g * (1 + ((d - 0.5).max(0) / 0.5 * 3));
+		var clean = sig * g;
+		(clean + ((((sig * k).tanh * (g / k)) - clean) * wet)) * (1.65 + (sdgaccent * 0.9))
+	}.value;
 	Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan, env));
 }).add;
 // the presets, by n: note plays the pitch, n picks one of these
