@@ -209,9 +209,11 @@ playing them.
 
 ### Your own
 
-The window's **modules** tab has a list per folder - synths, effects (the
-folder `modules/`), players, global effects - and under each list **new...** and
-**edit...**:
+The window's **modules** tab lists what the folders gave - synths, effects (the
+folder `modules/`), players, global effects - with a search over them, and under
+the list a page for the one selected: what it does, its Tidal lines, its
+parameters with their ranges, and for a synth its presets and a preview with a
+knob per parameter. The page's **new...** and **edit...**:
 
 - **new...** asks for a name and makes `<folder>/<name>.scd`, a copy of the
   example — or of the one selected in the list — with the old name replaced

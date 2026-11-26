@@ -105,34 +105,39 @@ library's size once a second.
 
 subsection:: The modules tab
 
-What the four folders gave - synths, effects (the folder code::modules/::),
-players, global effects - a list each, and under each list new... and edit...; then the reload and free buttons,
-and load folder..., the same button as in the sound explorer.
+What the four folders gave - synths, effects (the folder code::modules/::), players, global
+effects - as one list grouped by kind (link::Classes/SDGExplorerView::), each name with the first
+sentence of its description and, at the right, a synth's number of presets or an effect's
+category. A search field over the list finds a name, a word of its description, a parameter or a
+preset; the lit button of each kind shows or hides its group, and a group's triangle opens and
+closes it. The reload and free buttons, and load folder... (the same button as in the sound
+explorer), are along the top.
 
-new... asks for a name and which file to copy - the one selected in the list,
-else the folder's example - and says as you type whether the name will do
-(link::Classes/SuperDirtGUI#-nameProblem::). make is link::#-makeFile:: - the
-copy is written, loaded, selected in its list, and opened. edit..., a double
-click or enter opens the file the selected name came from, through
-link::#*openCode::, which in the IDE makes it a document whose code::~dirt::
-and code::~sdg:: are the loader's. A right click on a name offers the same, shows
-the file in the Finder, or copies its path. The line under the lists says which
-file the selected name came from.
+Under the list, the page of the selected name: its name and kind, the file it came from, the
+description, the Tidal lines of its header (click one and it is on the clipboard), and one row
+per parameter - its name, its range drawn as a scale, what it does
+(link::Classes/SDGParamInfo::) - as link::Classes/SuperDirtGUI#-notes:: reads them from the
+comments at the top of the file. They are read again when the file is saved. A file without a
+code::// parameters:: section shows the controls of its SynthDef, with their defaults.
 
-At the bottom stands what the selected name does: the description and the
-parameters with their ranges, as link::Classes/SuperDirtGUI#-notes:: reads them
-from the comments at the top of its file. They are read again when the file is
-saved. A file without a code::// parameters:: section shows the controls of its
-SynthDef, with their defaults.
+edit... (also a double click or enter in the list) opens the file through link::#*openCode::,
+which in the IDE makes it a document whose code::~dirt:: and code::~sdg:: are the loader's.
+new... asks for a name and makes a copy of the file shown - or of the folder's example, from a
+kind's own row - and says as you type whether the name will do
+(link::Classes/SuperDirtGUI#-nameProblem::); make is link::#-makeFile::, and the copy is written,
+loaded, selected and opened. A right click on a name offers the same, shows the file in the
+Finder, or copies its path.
 
-Under it, for a synth, a preview: a knob per parameter of its header (the range written there is
-the knob's: link::#*previewSpec::), one for code::sustain::, a note (0 is Tidal's c5), a menu of
-the synth's presets - Tidal's code::n:: - and an orbit. play sends one code::\dirt:: event, as
-Tidal would; letting go of a knob, or changing the note or preset, plays too. copy puts it on the
-clipboard as a line of Tidal (link::#-previewCode::) with only what was moved away from the
-preset; random throws every knob; reset goes back to the preset. save as... adds the knobs as a
-preset under a name, delete (clicked twice) takes the shown one out, and file presets brings
-back the synth's own list: link::Classes/SuperDirtGUI#-savePreset::, kept on this machine by
+For a synth the page is its preview: the presets as a row of buttons - Tidal's code::n::, the one
+playing lit, a knob and a value on every parameter's row (the range written in the header is the
+knob's: link::#*previewSpec::; the dot on the scale lights up once the knob is away from the
+preset), one row for code::sustain::, and under the page, always in view, play, random, reset,
+a note (0 is Tidal's c5), the orbit the preview plays into, and the sound as a line of Tidal
+that follows the knobs (link::#-previewCode::) with copy. play sends one code::\dirt:: event,
+as Tidal would; letting go of a knob, changing the note or picking a preset plays too, and so
+does space in the list. save as... adds the knobs as a preset under a name, delete (clicked
+twice) takes the lit one out, and file presets brings back the synth's own list:
+link::Classes/SuperDirtGUI#-savePreset::, kept on this machine by
 link::Classes/SDGSynthPresets::.
 
 While the window is open it reads a content file again within a second of its
@@ -289,8 +294,12 @@ METHOD:: keyOrder
 What the name, bpm and key columns sort by.
 
 METHOD:: notesColumns
-How many characters fit across the modules tab's notes, where a parameter's description
-wraps. 68 at the window's width.
+How many characters fit across a line of link::#-notesString::, where a parameter's description
+wraps. 68.
+
+METHOD:: rangeSpec
+link::#*previewSpec:: when the range holds two numbers, code::"30 to 120 Hz"::, else nil: what
+the scale of a parameter's row is drawn from.
 
 
 METHOD:: previewSpec
@@ -498,12 +507,23 @@ METHOD:: revealSelected
 The explorer's buttons, from code.
 
 METHOD:: refreshLoaded
-Put the modules tab's lists to the loader's names, each list keeping its
-selection. Called on its code::\loaded:: notification.
+Put the modules tab's list to the loader's names, keeping its selection. Called on its
+code::\loaded:: notification.
+
+METHOD:: refreshLoadedRows
+The list's rows again from the entries, the search and the kinds shown.
+
+METHOD:: toggleKindShown
+Show or hide one kind's group in the list; the last one shown stays.
+ARGUMENT:: kind
+code::\synths::, code::\modules::, code::\players:: or code::\effects::.
 
 METHOD:: loadedEntries
-What the modules tab's lists show: an IdentityDictionary from kind to
+What the modules tab's list shows: an IdentityDictionary from kind to
 link::Classes/SuperDirtGUI#-entries::.
+
+METHOD:: previewSelectPreset
+Preset n of the previewed synth: every knob to it, and play. What its button does.
 
 METHOD:: preview
 The synth preview's model, nil when no synth is selected: an Event of code::name::,
@@ -550,8 +570,8 @@ The small window save as... opens, asking the name.
 RETURNS:: the link::Classes/Window::
 
 METHOD:: notesString
-What the bottom of the modules tab says about the selected name, as a String;
-empty when nothing is selected.
+What the page of the modules tab says about the selected name - the description, the category,
+the parameters with their ranges - as a String; empty when nothing is selected.
 
 METHOD:: editFile
 Open the file a name came from, as edit... does.

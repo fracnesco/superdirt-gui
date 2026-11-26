@@ -130,9 +130,10 @@ SDGWindow {
 	var rightColumn, panelDrag, <panelHandle;	// the right panel, where a drag of its handle started, the handle
 	var <tree, searchField, soundInfo, countText, <explorerModel, <selected;
 	var trigOrbitMenu, <trigNBox, <trigParams, trigSpecs, editBtn, revealBtn, menu;
-	var loadedLists, <loadedEntries, loadedKind, fileText, pathText, newDialog;
-	var notesView, <notesString;	// the description at the bottom of the modules tab, and what it says
-	var previewHolder, previewContent, <preview;	// the selected synth's preview under the notes, and its model
+	var <loadedEntries, loadedKind, loadedSelection, fileStatus, pathText, newDialog;	// kind -> entries, the selection (kind:, entry:), what the page says of the file
+	var browser, loadedSearch, kindButtons, openKinds, shownKinds, loadedNotes;	// the modules tab's list, its search, the kinds shown and open, a cache of headers
+	var pageScroll, pageFooter, pageFooterContent, <notesString;	// the page under the list, its footer (a synth's play row and Tidal line), and what it says as text
+	var <preview, presetChips, previewTidalText;	// the selected synth's preview model, its preset buttons and Tidal line
 	var watching = true;			// false once watching the folders failed
 	var refreshPending = false;
 	var librarySignature, libraryPoll;	// what the library looked like at the last refresh, and the routine that compares
@@ -1755,7 +1756,11 @@ SDGWindow {
 		handle.mouseMoveAction = { |v, x, y|
 			panelDrag !? { |d| this.setPanelWidth(d[1] - ((v.absoluteBounds.left + x) - d[0])) };
 		};
-		handle.mouseUpAction = { |v| panelDrag = nil; v.refresh };
+		handle.mouseUpAction = { |v|
+			panelDrag = nil; v.refresh;
+			// the modules tab's page wraps to the new width once the drag is over
+			if(tab == 2 and: { pageScroll.notNil }) { this.prBuildPage(loadedKind !? { this.prLoadedEntry(loadedKind) }) };
+		};
 		hints.attach(handle, "drag to make the panel wider or narrower - double click: back to 450");
 		^handle
 	}
@@ -1772,6 +1777,8 @@ SDGWindow {
 		w = w.asInteger.clip(minPanelWidth, most);
 		rightColumn.fixedWidth = w;
 		this.class.panelWidth = w;
+		// the page's text wraps to the width: once the drag is over
+		if(tab == 2 and: { pageScroll.notNil } and: { panelDrag.isNil }) { this.prBuildPage(loadedKind !? { this.prLoadedEntry(loadedKind) }) };
 	}
 
 	selectTab { |i|
@@ -3387,146 +3394,261 @@ SDGWindow {
 
 	// ------------------------------------------------------------ modules tab
 
-	// what the SuperDirtGUI read from its folders, a list per kind with new... and
-	// edit... under it, and the ways to change everything at once
+	// What the SuperDirtGUI read from its folders, as a browser: one list of every
+	// name grouped by kind (synths, effects - the folder modules/ -, players, global
+	// effects), a search and a lit button per kind over it, and under it a page for
+	// the one selected (prBuildPage): what it does, its parameters as rows, its
+	// Tidal lines, and for a synth its presets and a preview. The reload, free and
+	// load folder... buttons are along the top.
 	makeLoadedSection {
 		var section = View().background_(colPanel);
 		var header = StaticText().string_("modules").stringColor_(colText)
 			.font_(Font.sansSerif(12, true));
-		var columns = [
-			[\synths, "synths"], [\modules, "effects"],
-			[\players, "players"], [\effects, "global effects"]
-		];
-		var lists, reloadBtn, freeBtn, bankBtn;
-		loadedLists = IdentityDictionary.new;
+		var reloadBtn, freeBtn, bankBtn, kindBtns;
 		loadedEntries = IdentityDictionary.new;
-		lists = columns.collect { |pair|
-			var kind = pair[0], label = SuperDirtGUI.kindLabel(kind);
-			var list = ListView().selectionMode_(\single).font_(font)
-				.background_(Color.grey(0.16)).minHeight_(130);
-			var newBtn = this.prButton("new...", 50, { this.newFileDialog(kind) },
-				"a new % file: a copy of the example, or of the one selected, under a name you give; it opens in the IDE".format(label));
-			var editBtn = this.prButton("edit...", 50, { this.editFile(kind) },
-				"the selected %'s file, open in the IDE - save it and it is read again".format(label));
-			loadedLists[kind] = list;
-			list.action = { this.prLoadedSelect(kind) };
-			list.mouseDownAction = { |v, x, y, mods, button, clickCount|
-				loadedKind = kind;
-				case
-				{ (button ? 0) == 1 } { { this.prShowLoadedMenu(kind) }.defer(0.1) }
-				// the first press of the two has made the row current
-				{ clickCount == 2 } { this.editFile(kind) };
-				nil		// the press is the list's own: it selects the row
-			};
-			list.keyDownAction = { |v, char, mod, uni, keycode, key|
-				if(key == 16r1000004 or: { key == 16r1000005 }) { this.editFile(kind); true } { nil }
-			};
-			hints.attach(list, "the % read from %/ - double click or enter opens one's file, right click for more".format(pair[1], kind));
-			VLayout(
-				StaticText().string_(pair[1]).stringColor_(colDim).font_(smallFont),
-				list,
-				HLayout(newBtn, editBtn).spacing_(2)
-			).spacing_(2)
+		loadedNotes = IdentityDictionary.new;
+		openKinds = SuperDirtGUI.kinds.asSet;
+		shownKinds = SuperDirtGUI.kinds.asSet;
+
+		loadedSearch = TextField().font_(font).minWidth_(90);
+		loadedSearch.keyUpAction = { this.refreshLoadedRows };
+		loadedSearch.action = { this.refreshLoadedRows };
+		loadedSearch.keyDownAction = { |v, char, mod, uni, keycode, key|
+			if(key == 16r1000000) { v.string = ""; this.refreshLoadedRows; true } { nil }	// escape clears
 		};
-		fileText = hints.attach(StaticText().stringColor_(colDim).font_(smallFont),
-			"the file the selected name came from");
-		reloadBtn = this.prButton("reload", 60, { sdg.reload },
-			"read every file in synths/, modules/, players/ and effects/ again - no reboot");
-		freeBtn = this.prButton("free", 50, { sdg.free },
-			"take the effects, players and global effects out of SuperDirt; the window closes");
-		bankBtn = this.prButton("load folder...", 92, { this.loadFolderDialog },
-			"read more samples from a folder: its files become a bank named after it, each subfolder a bank of its own");
+		hints.attach(loadedSearch, "find a sound: in its name, what it does, its parameters or its presets - escape clears");
+
+		kindButtons = IdentityDictionary.new;
+		kindBtns = SuperDirtGUI.kinds.collect { |kind|
+			var b = Button().fixedHeight_(18).font_(smallFont)
+				.fixedWidth_(this.class.kindTitle(kind).bounds(smallFont).width + 14);
+			kindButtons[kind] = b;
+			b.action = { this.toggleKindShown(kind) };
+			hints.attach(b, "show or hide the % in the list".format(this.class.kindTitle(kind)));
+			b
+		};
+		this.prPaintKindButtons;
+
+		browser = SDGExplorerView(nil, Rect(0, 0, 400, 180));
+		browser.view.minHeight = 150;
+		browser.columns = [
+			(key: \name, label: "name", width: 122),
+			(key: \summary, label: "what it does"),
+			(key: \extra, label: "", width: 72, align: \right)
+		];
+		browser.selectAction = { |row|
+			row !? {
+				if(row[\level] == 0) { this.prSelectEntry(row[\kind], nil, false) } { this.prSelectEntry(row[\kind], row[\entry], false) }
+			}
+		};
+		browser.toggleAction = { |row|
+			// a search keeps every group open: the triangle does nothing then
+			if(loadedSearch.string.stripWhiteSpace.isEmpty) {
+				if(openKinds.includes(row[\kind])) { openKinds.remove(row[\kind]) } { openKinds.add(row[\kind]) };
+				this.refreshLoadedRows;
+			}
+		};
+		browser.activateAction = { |row| if(row[\level] > 0) { this.editFile(row[\kind]) } };
+		browser.menuAction = { |row| this.prShowLoadedMenu(row[\kind]) };
+		browser.keyAction = { |char, mod, key|
+			case
+			{ key == 16r1000004 or: { key == 16r1000005 } } { loadedKind !? { this.editFile(loadedKind) }; true }	// enter
+			{ char == $  } { if(preview.notNil) { this.previewPlay }; true }									// space plays a synth
+			{ nil }
+		};
+		hints.attach(browser.view, "every sound read from the folders, by kind: click one for its page, double click or enter opens its file, space plays a synth, right click for more");
+
 		pathText = hints.attach(StaticText().string_(sdg.path.asString).stringColor_(colDim).font_(smallFont),
 			"the folder the files are read from");
-		notesView = hints.attach(TextView().editable_(false).font_(Font.monospace(10))
-			.background_(Color.grey(0.16)).minHeight_(110),
-			"what the selected one does, and its parameters - the comments at the top of its file");
+		reloadBtn = this.prButton("reload", 52, { sdg.reload },
+			"read every file in synths/, modules/, players/ and effects/ again - no reboot");
+		freeBtn = this.prButton("free", 40, { sdg.free },
+			"take the effects, players and global effects out of SuperDirt; the window closes");
+		bankBtn = this.prButton("load folder...", 84, { this.loadFolderDialog },
+			"read more samples from a folder: its files become a bank named after it, each subfolder a bank of its own");
+
+		pageScroll = ScrollView().autohidesScrollers_(true).hasBorder_(false).background_(Color.grey(0.16));
+		pageScroll.minHeight = 160;
+		// under the page, always in view for a synth: play, note, orbit and the Tidal line
+		pageFooter = View().background_(Color.grey(0.16)).visible_(false);
+		pageFooter.layout = VLayout().margins_(8).spacing_(4);
 
 		section.layout = VLayout(
-			header,
-			[HLayout(*lists).spacing_(4), stretch: 1],
-			fileText,
-			HLayout(reloadBtn, freeBtn, bankBtn, nil).spacing_(4),
-			pathText,
-			[notesView, stretch: 2],
-			[this.makePreviewSection, stretch: 3]
+			HLayout(header, nil, reloadBtn, freeBtn, bankBtn).spacing_(4),
+			HLayout(loadedSearch, *(kindBtns ++ [nil])).spacing_(3),
+			[browser.view, stretch: 2],
+			[VLayout(pageScroll, pageFooter).spacing_(0), stretch: 5],
+			pathText
 		).margins_(6).spacing_(6);
+		this.prBuildPage(nil);
 		^section
 	}
 
-	// the four lists to what the SuperDirtGUI holds now, each keeping its
-	// selection; a name whose file failed on its last read is marked, and a file
-	// that failed before it defined anything is listed by its file name
+	// what a kind is called over its group in the list
+	*kindTitle { |kind|
+		^(synths: "synths", modules: "effects", players: "players", effects: "global effects")[kind.asSymbol]
+	}
+
+	// show or hide one kind's group in the list - the last one shown stays
+	toggleKindShown { |kind|
+		if(shownKinds.includes(kind)) {
+			if(shownKinds.size > 1) { shownKinds.remove(kind) }
+		} {
+			shownKinds.add(kind)
+		};
+		this.prPaintKindButtons;
+		this.refreshLoadedRows;
+	}
+
+	prPaintKindButtons {
+		kindButtons !? {
+			kindButtons.keysValuesDo { |kind, b|
+				b.states = [[this.class.kindTitle(kind)] ++ if(shownKinds.includes(kind)) { [Color.black, colSel] } { [colDim, Color.grey(0.26)] }]
+			}
+		}
+	}
+
+	// the list to what the SuperDirtGUI holds now, keeping its selection; a name
+	// whose file failed on its last read is marked, and a file that failed before
+	// it defined anything is listed by its file name
 	refreshLoaded {
-		var plain = Color.grey(0.16), marked = colWarn.blend(plain, 0.55);
-		if(loadedLists.isNil) { ^this };
-		loadedLists.keysValuesDo { |kind, list|
-			var was = this.prLoadedEntry(kind);
-			var entries = sdg.entries(kind);
-			loadedEntries[kind] = entries;
-			list.items = entries.collect { |e| (e[\name] ?? { e[\path].basename }).asString };
-			list.colors = entries.collect { |e| if(e[\failed]) { marked } { plain } };
-			list.value = was !? {
-				entries.detectIndex { |e| e[\name] == was[\name] and: { e[\path] == was[\path] } }
+		if(browser.isNil) { ^this };
+		SuperDirtGUI.kinds.do { |kind| loadedEntries[kind] = sdg.entries(kind) };
+		// the selection to the fresh entry of its file (or name): what failed, what loaded,
+		// what is gone (then the kind alone stays selected)
+		loadedSelection !? { |sel|
+			sel[\entry] !? { |old|
+				sel[\entry] = (loadedEntries[sel[\kind]] ? []).detect { |e|
+					if(old[\path].notNil) { e[\path] == old[\path] } { e[\name] == old[\name] }
+				}
+			}
+		};
+		this.refreshLoadedRows;
+		this.prShowLoadedSelection;
+	}
+
+	// the rows again from the entries, the search and the kinds shown; the selected
+	// name stays selected where it is still listed
+	refreshLoadedRows {
+		var rows = [], plain = colText, marked = colWarn.blend(colText, 0.35), index;
+		var q = (loadedSearch !? { loadedSearch.string } ? "").asString.toLower.stripWhiteSpace;
+		if(browser.isNil) { ^this };
+		SuperDirtGUI.kinds.do { |kind|
+			var entries = loadedEntries[kind] ? [], shown, open;
+			if(shownKinds.includes(kind)) {
+				shown = if(q.isEmpty) { entries } { entries.select { |e| this.prMatchesSearch(kind, e, q) } };
+				open = q.notEmpty or: { openKinds.includes(kind) };
+				rows = rows.add((level: 0, expandable: true, expanded: open, kind: kind,
+					cells: ["% (%)".format(this.class.kindTitle(kind), shown.size), "", ""]));
+				if(open) {
+					shown.do { |e|
+						var notes = this.prNotesOf(kind, e);
+						rows = rows.add((level: 1, kind: kind, entry: e,
+							color: if(e[\failed]) { marked } { plain },
+							cells: [(e[\name] ?? { e[\path].basename }).asString, this.prSummary(notes), this.prExtraOf(kind, e, notes)]))
+					}
+				};
 			};
 		};
-		pathText !? { pathText.string = sdg.path.asString };
-		this.prShowLoadedSelection;
+		browser.rows = rows;
+		index = loadedSelection !? { |sel|
+			rows.detectIndex { |r|
+				r[\kind] == sel[\kind] and: {
+					if(sel[\entry].isNil) { r[\level] == 0 } { r[\entry].notNil and: { r[\entry] === sel[\entry] } }
+				}
+			}
+		};
+		browser.select(index, false);
 	}
 
-	// the entry selected in a kind's list, as SuperDirtGUI:entries gives it, or nil
+	// the header of a content file, read once per change of the file (its mtime);
+	// a name registered from code lists its SynthDef's controls (SuperDirtGUI:notes)
+	prNotesOf { |kind, entry|
+		var path = entry[\path], mtime, cached;
+		if(path.isNil or: { File.exists(path).not }) { ^sdg.notes(kind, entry[\name]) };
+		mtime = File.mtime(path);
+		cached = loadedNotes[path.asSymbol];
+		if(cached.notNil and: { cached[0] == mtime }) { ^cached[1] };
+		cached = [mtime, if(entry[\name].notNil) { sdg.notes(kind, entry[\name]) } { SuperDirtGUI.fileNotes(path) }];
+		loadedNotes[path.asSymbol] = cached;
+		^cached[1]
+	}
+
+	// the first sentence of a description, for the list
+	prSummary { |notes|
+		var d = (notes[\description] ? "").asString, cut;
+		cut = d.find(". ") ?? { d.find(": ") };
+		if(cut.notNil and: { cut > 12 }) { d = d.keep(cut) };
+		^d
+	}
+
+	// the list's right column: a synth's presets, an effect's category, what a file needs
+	prExtraOf { |kind, entry, notes|
+		^case
+		{ entry[\missing].notNil } { "needs " ++ entry[\missing].first.asString }
+		{ entry[\name].isNil } { "did not load" }
+		{ kind == \synths } {
+			var n = sdg.presetsOf(entry[\name]).size;
+			if(n > 0) { "% presets".format(n) } { "" }
+		}
+		{ #[\modules, \effects].includes(kind) } { notes[\category] !? { |c| SuperDirtGUI.categoryLabel(c).asString } ? "" }
+		{ "" }
+	}
+
+	prMatchesSearch { |kind, entry, q|
+		var notes = this.prNotesOf(kind, entry);
+		var name = (entry[\name] ?? { entry[\path].basename }).asString.toLower;
+		^name.contains(q)
+			or: { (notes[\description] ? "").asString.toLower.contains(q) }
+			or: { notes[\params].any { |p| p[\name].asString.toLower.contains(q) } }
+			or: { kind == \synths and: { sdg.presetNames(entry[\name]).any { |s| s.toLower.contains(q) } } }
+	}
+
+	// the entry selected, when it is of this kind: as SuperDirtGUI:entries gives it, or nil
 	prLoadedEntry { |kind|
-		var i = loadedLists !? { loadedLists[kind] !? { |list| list.value } };
-		^i !? { loadedEntries[kind] !? { |entries| entries[i] } }
+		^loadedSelection !? { |sel| if(sel[\kind] == kind) { sel[\entry] } }
 	}
 
-	// one list's selection is the tab's: the others let go of theirs. A list
-	// letting go says nothing, so this answers only to a selection.
-	prLoadedSelect { |kind|
-		if(this.prLoadedEntry(kind).isNil) { ^this };
+	// the selection: a kind and one of its entries, or the kind alone (its group row);
+	// inList moves the list's selection there too
+	prSelectEntry { |kind, entry, inList = true|
 		loadedKind = kind;
-		loadedLists.keysValuesDo { |other, list| if(other != kind) { list.value = nil } };
+		loadedSelection = (kind: kind, entry: entry);
+		if(inList) { this.refreshLoadedRows };
 		this.prShowLoadedSelection;
 	}
+
+	// what the explorer's checks and the dialogs call it
+	prLoadedSelect { |kind| this.prSelectEntry(kind, this.prLoadedEntry(kind)) }
 
 	prShowLoadedSelection {
 		var entry = loadedKind !? { this.prLoadedEntry(loadedKind) };
-		if(fileText.isNil) { ^this };
-		fileText.string = case
+		fileStatus = case
 		{ entry.isNil } { "" }
 		{ entry[\path].isNil } { "% - registered from code, there is no file".format(entry[\name]) }
 		{ entry[\missing].notNil } { "% needs %, which is not installed".format(this.prShortPath(entry[\path]), entry[\missing].join(", ")) }
 		{ entry[\name].isNil } { "% did not load - open it, fix it, save it".format(this.prShortPath(entry[\path])) }
 		{ entry[\failed] } { "% - % failed; the last version that loaded plays".format(entry[\name], this.prShortPath(entry[\path])) }
 		{ "% - %".format(entry[\name], this.prShortPath(entry[\path])) };
-		fileText.stringColor = if(entry.notNil and: { entry[\failed] }) { colWarn } { colDim };
 		this.prShowNotes(entry);
-		this.prShowPreview(entry);
+		this.prBuildPage(entry);
 	}
 
-	// what the selected name does and takes, at the bottom of the tab: a line per
-	// parameter, name and range in columns and the text wrapped under its own column
+	// what the selected name does and takes, as text (notesString, what checks and
+	// the clipboard read): a line per parameter, name and range in columns and the
+	// text wrapped under its own column
 	prShowNotes { |entry|
-		var notes, params, nameWidth, rangeWidth, spans = [], text = "";
-		if(notesView.isNil) { ^this };
-		if(entry.isNil) {
-			notesString = "";
-			notesView.string = "";
-			^this
-		};
-		notes = if(entry[\name].notNil) {
-			sdg.notes(loadedKind, entry[\name])
-		} {
-			SuperDirtGUI.fileNotes(entry[\path])
-		};
+		var notes, params, nameWidth, rangeWidth, text = "";
+		if(entry.isNil) { notesString = ""; ^this };
+		notes = this.prNotesOf(loadedKind, entry);
 		params = notes[\params].collect { |p|
+			p = p.copy;
 			p[\range] = p[\range] ?? { "default %".format(p[\default].asCompileString) };
 			p
 		};
 		nameWidth = params.collect { |p| p[\name].asString.size }.maxItem ? 0;
 		rangeWidth = params.collect { |p| p[\range].size }.maxItem ? 0;
 		text = if(notes[\description].isEmpty) { "no description in the file" } { notes[\description] };
-		// an effect's heading in the add menus, from its "// category:" line
 		if(#[\modules, \effects].includes(loadedKind)) {
 			text = text ++ "\n\ncategory: " ++ SuperDirtGUI.categoryLabel(notes[\category])
 		};
@@ -3534,57 +3656,162 @@ SDGWindow {
 		text = text ++ if(params.isEmpty) { "no parameters of its own" } { "parameters and ranges\n" };
 		params.do { |p|
 			var name = p[\name].asString;
-			spans = spans.add([text.size, name.size]);
 			text = text ++ name.padRight(nameWidth + 2) ++ p[\range].padRight(rangeWidth + 2);
 			text = text ++ this.prHanging(p[\text], nameWidth + rangeWidth + 4) ++ "\n";
 		};
 		notesString = text;
-		notesView.string = text;
-		notesView.setStringColor(colDim, 0, text.size);
-		notesView.setStringColor(colText, 0, notes[\description].size);
-		spans.do { |span| notesView.setStringColor(colAccent, span[0], span[1]) };
+	}
+
+	// ------------------------------------------------------------ the sound page
+
+	// The page under the list, for the selected name: its name and kind, the file,
+	// the description, the Tidal lines of its header (click one to copy it), then
+	// one row per parameter - SDGParamInfo: name, range as a scale, what it does -
+	// and, for a synth, the preview: its presets as buttons (Tidal's n), a knob and
+	// value on every row, sustain, note, orbit, play / random / reset, and the sound
+	// as a line of Tidal that follows the knobs (previewCode), with copy. play sends
+	// one \dirt event, as Tidal would; letting go of a knob plays too. save as...
+	// and delete change the synth's presets (SuperDirtGUI:savePreset, removePreset,
+	// kept by SDGSynthPresets), file presets puts back its file's. The preview's
+	// model is preview, an Event; checks read it.
+	prBuildPage { |entry|
+		var kind = loadedKind, notes, items = [], width, nameWidth, title, kindText, editBtn, newBtn;
+		if(pageScroll.isNil) { ^this };
+		this.prUpdatePreviewModel(entry);
+		width = this.prPageWidth;
+		if(entry.isNil) {
+			items = [StaticText().string_(if(kind.notNil) {
+				"the % - pick one for its page; new... makes one of your own".format(this.class.kindTitle(kind))
+			} {
+				"pick a sound in the list for its page: what it does, its parameters, its presets"
+			}).stringColor_(colDim).font_(font)];
+			kind !? {
+				items = items.add(HLayout(this.prButton("new %...".format(SuperDirtGUI.kindLabel(kind)), 110, { this.newFileDialog(kind) },
+					"a new % file: a copy of the example, under a name you give; it opens in the IDE".format(SuperDirtGUI.kindLabel(kind))), nil))
+			};
+			^this.prSetPage(items);
+		};
+		notes = this.prNotesOf(kind, entry);
+		title = StaticText().string_((entry[\name] ?? { entry[\path].basename }).asString).stringColor_(colText).font_(boldFont);
+		kindText = StaticText().stringColor_(colDim).font_(smallFont).string_(
+			SuperDirtGUI.kindLabel(kind) ++ if(#[\modules, \effects].includes(kind) and: { notes[\category].notNil }) {
+				" · " ++ SuperDirtGUI.categoryLabel(notes[\category])
+			} { "" }
+		);
+		editBtn = this.prButton("edit...", 50, { this.editFile(kind) },
+			"the file, open in the IDE - save it and it is read again");
+		newBtn = this.prButton("new...", 50, { this.newFileDialog(kind, entry[\name]) },
+			"a new % file: a copy of this one under a name you give; it opens in the IDE".format(SuperDirtGUI.kindLabel(kind)));
+		items = items.add(HLayout(title, kindText, nil, editBtn, newBtn).spacing_(6));
+		items = items.add(hints.attach(StaticText().string_(fileStatus ? "").font_(smallFont)
+			.stringColor_(if(entry[\failed]) { colWarn } { colDim }), "the file the name came from"));
+		items = items.add(this.prWrapped(if(notes[\description].isEmpty) { "no description in the file" } { notes[\description] }, width, font, colText));
+		// the header's own Tidal lines, each a click away from the clipboard
+		if(notes[\examples].notNil and: { notes[\examples].notEmpty }) {
+			items = items.add(this.prLabel("in tidal - click a line to copy it"));
+			notes[\examples].do { |line| items = items.add(this.prTidalLine(line)) };
+		};
+		if(preview.notNil) { items = items.add(this.prPresetBlock(width)) };
+		// the parameters
+		items = items.add(this.prLabel(if(notes[\params].isEmpty) { "no parameters of its own" } {
+			if(preview.notNil) { "parameters - dial one and let go to hear it; double click: the preset's value" } { "parameters and ranges" }
+		}));
+		nameWidth = (notes[\params].collect { |p| p[\name].asString.bounds(boldFont).width }.maxItem ? 40).max(44) + 4;
+		if(preview.notNil) {
+			preview[\views] = IdentityDictionary.new;
+			preview[\paramNotes] = notes[\params];
+			preview[\params].do { |key| items = items.add(this.prPreviewRow(key, nameWidth)) };
+			items = items.add(this.prPreviewLengthRow(nameWidth));
+		} {
+			notes[\params].do { |p|
+				var info = SDGParamInfo(nil, p, this.class.rangeSpec(p[\range], p[\default]), nameWidth);
+				hints.attach(info.view, "% - %".format(p[\name], p[\range] ?? { "default %".format(p[\default].asCompileString) }));
+				items = items.add(info.view);
+			};
+		};
+		this.prSetPage(items);
+	}
+
+	// the page is as wide as the scroll view, never wider: it scrolls down only
+	prSetPage { |items|
+		var content = View().background_(Color.grey(0.16)).fixedWidth_(this.prPageWidth + 16), footer;
+		content.layout = VLayout(*(items ++ [nil])).margins_(8).spacing_(6);
+		pageScroll.canvas = content;
+		// the footer again, for a synth
+		pageFooterContent !? { |v| v.remove; pageFooterContent = nil };
+		previewTidalText = nil;
+		if(preview.notNil) {
+			pageFooterContent = View().layout_(VLayout(this.prPreviewPlayRow, this.prPreviewTidalRow).margins_(0).spacing_(4));
+			pageFooter.layout.add(pageFooterContent);
+		};
+		pageFooter.visible = preview.notNil;
+	}
+
+	// the width the page's text wraps to: the scroll view's, less its bar and the margins
+	prPageWidth {
+		var w = pageScroll !? { pageScroll.bounds.width } ? 0;
+		if(w < 60) { w = (rightColumn !? { rightColumn.bounds.width } ? 0).max(this.class.panelWidth) - 12 };
+		^(w - 32).max(240)
+	}
+
+	prLabel { |str| ^StaticText().string_(str).stringColor_(colDim).font_(smallFont) }
+
+	// a paragraph wrapped to the width, as one StaticText
+	prWrapped { |string, width, aFont, colour|
+		var lines = [""];
+		string.asString.split($ ).do { |word|
+			var line = lines.last, next = if(line.isEmpty) { word } { line ++ " " ++ word };
+			if(line.notEmpty and: { next.bounds(aFont).width > width }) { lines = lines.add(word) } { lines[lines.size - 1] = next }
+		};
+		^StaticText().string_(lines.join("\n")).stringColor_(colour).font_(aFont)
+	}
+
+	// a line of Tidal from a header: monospace, wrapped, a click puts it on the clipboard
+	prTidalLine { |line|
+		var mono = Font.monospace(10), width = this.prPageWidth - 8;
+		var text = this.prWrapped(line, width, mono, colText).background_(colWaveBg);
+		text.fixedHeight = (text.string.count { |c| c == $\n } + 1) * 14 + 4;
+		text.mouseDownAction = { this.prCopyText(line); nil };
+		hints.attach(text, "click: on the clipboard - " ++ line);
+		^text
+	}
+
+	// text on the clipboard, and in the post window whatever happens
+	prCopyText { |text|
+		var cmd = this.class.prClipboardCommand(text);
+		text.postln;
+		cmd !? (_.unixCmd);
+		hints.note(if(cmd.notNil) { "on the clipboard: " ++ text } { "no clipboard here - the line is in the post window" });
+		^cmd.notNil
+	}
+
+	// a ControlSpec from a header's range when it holds two numbers, else nil
+	*rangeSpec { |range, default|
+		var m = range !? { range.asString.findRegexp("^\\s*(-?[0-9]*\\.?[0-9]+)\\s+to\\s+(-?[0-9]*\\.?[0-9]+)") };
+		^if(m.notNil and: { m.size >= 3 }) { this.previewSpec(range, default) }
 	}
 
 	// ------------------------------------------------------------ synth preview
 
-	// Under the notes, for a synth: a knob per parameter of its header, a note, the
-	// preset (n, a menu of the synth's presets by name), a sustain and an orbit.
-	// play sends one \dirt event, as Tidal would; copy puts it on the clipboard as
-	// Tidal code, with only the parameters dialed away from the preset; random
-	// throws every knob; save as... and delete change the synth's presets
-	// (SuperDirtGUI:savePreset, removePreset, kept by SDGSynthPresets), file
-	// presets puts back its file's. The model is preview, an Event; checks read it.
-	makePreviewSection {
-		previewHolder = View().background_(Color.grey(0.16)).visible_(false);
-		previewHolder.layout = VLayout().margins_(4).spacing_(4);
-		^previewHolder
-	}
-
-	// the selected synth's preview, made again when another one is selected or its
-	// SynthDef changed (its file saved); what was dialed stays across a reload
-	prShowPreview { |entry|
+	// the preview's model for the entry: a synth's, made again when another one is
+	// selected or its SynthDef changed (its file saved) - what was dialed stays
+	// across a reload - and nil for anything else
+	prUpdatePreviewModel { |entry|
 		var name = entry !? { entry[\name] }, desc, old;
-		if(previewHolder.isNil) { ^this };
-		desc = name !? { SynthDescLib.global.at(name.asSymbol) };
-		if(loadedKind != \synths or: { desc.isNil }) {
-			preview = nil;
-			previewContent !? { previewContent.remove; previewContent = nil };
-			previewHolder.visible = false;
-			^this
-		};
-		name = name.asSymbol;
+		desc = if(loadedKind == \synths and: { name.notNil }) { SynthDescLib.global[name.asSymbol] };
+		if(desc.isNil) { preview = nil; ^this };
 		if(preview.notNil and: { preview[\name] == name } and: { preview[\desc] === desc }) { ^this };
 		old = if(preview.notNil and: { preview[\name] == name }) { preview };
 		preview = this.prPreviewModel(name, desc, old);
-		this.prBuildPreview;
-		previewHolder.visible = true;
 	}
 
 	// the synth's presets changed: the menu again, on preset n if given, else on the
 	// one it showed (the dialed values kept unless n is given)
 	prPresetsChanged { |synth, n|
 		var old = preview;
-		if(old.isNil or: { old[\name] != synth.asSymbol } or: { this.isOpen.not }) { ^this };
+		if(this.isOpen.not) { ^this };
+		this.refreshLoadedRows;		// the count in the list, the names a search finds
+		if(old.isNil or: { old[\name] != synth.asSymbol }) { ^this };
 		preview = this.prPreviewModel(old[\name], old[\desc], if(n.isNil) { old });
 		n !? {
 			preview[\n] = n.clip(0, (preview[\presets] - 1).max(0));
@@ -3592,7 +3819,7 @@ SDGWindow {
 			preview[\orbit] = old[\orbit];
 			this.prPreviewPreset(preview);
 		};
-		this.prBuildPreview;
+		this.prBuildPage(this.prLoadedEntry(loadedKind));
 	}
 
 	// (name:, desc:, presets:, presetNames:, n:, note:, sustain:, orbit:, params: [key],
@@ -3802,70 +4029,46 @@ SDGWindow {
 	}
 
 	prPreviewShowValues {
-		preview[\views].keysValuesDo { |key, views|
+		(preview[\views] ? ()).keysValuesDo { |key, views|
 			var spec = if(key == \sustain) { this.class.previewLengthSpec } { preview[\specs][key] };
 			var v = if(key == \sustain) { preview[\sustain] } { preview[\values][key] };
+			var moved = if(key == \sustain) { (v - preview[\startSustain]).abs > 1e-4 } { this.prPreviewChanged(preview, key) };
 			views[0].value = spec.unmap(v);
 			views[1].value = v;
-		}
+			views[2] !? { |info| info.set(v, moved) };
+		};
+		this.prRefreshTidalLine;
 	}
 
 	*previewLengthSpec { ^ControlSpec(0.05, 8, \exp, 0, 1) }
 
-	prBuildPreview {
-		var m = preview, cells, title, noteBox, noteText, presetMenu, orbitMenu, scroll, canvas;
-		var playBtn, copyBtn, randomBtn, resetBtn, saveBtn, deleteBtn, restoreBtn, deleteArmed = false;
-		var own = sdg.hasOwnPresets(m[\name]);
-		var label = { |str| StaticText().string_(str).stringColor_(colDim).font_(smallFont) };
-		var noteName = { |note|
-			var midi = (note + 60).round.asInteger;
-			SDGSampleTags.noteNames[midi % 12].toLower ++ (midi div: 12)
-		};
-		previewContent !? { previewContent.remove };
-		m[\views] = IdentityDictionary.new;
-		title = StaticText().string_("preview " ++ m[\name]).stringColor_(colText).font_(boldFont);
-
-		noteBox = NumberBox().fixedWidth_(40).decimals_(0).step_(1).clipLo_(-48).clipHi_(48)
-			.value_(m[\note]).font_(smallFont).normalColor_(colText);
-		noteText = StaticText().string_(noteName.(m[\note])).stringColor_(colDim).font_(smallFont).fixedWidth_(26);
-		noteBox.action = { |b|
-			m[\note] = b.value.asInteger;
-			noteText.string = noteName.(m[\note]);
-			this.previewPlay;
-		};
-		hints.attach([noteBox, noteText], "note - semitones from the synth's own pitch, as Tidal's note: 0 is c5; changing it plays");
-
-		presetMenu = PopUpMenu().font_(smallFont).minWidth_(140)
-			.items_(if(m[\presets] > 0) {
-				m[\presetNames].collect { |str, i| "% %".format(i, str) }
-			} { ["no presets: n is the pitch"] })
-			.value_(m[\n]).enabled_(m[\presets] > 0);
-		presetMenu.action = { |v|
-			m[\n] = v.value;
-			this.previewReset;
-			this.previewPlay;
-		};
-		hints.attach(presetMenu, if(m[\presets] > 0) {
-			"n - the synth's presets%: picking one sets every knob to it and plays".format(if(own) { " (this machine's list)" } { "" })
+	// the synth's presets as a row of buttons (wrapped to the width), the one playing
+	// lit; under them save as..., delete and - once this machine has its own list -
+	// file presets
+	prPresetBlock { |width|
+		var m = preview, own = sdg.hasOwnPresets(m[\name]), rows = [], row = [], x = 0;
+		var saveBtn, deleteBtn, restoreBtn, deleteArmed = false, head;
+		presetChips = [];
+		head = HLayout(this.prLabel(if(m[\presets] > 0) {
+			"presets - tidal's n%".format(if(own) { ", this machine's list" } { "" })
 		} {
-			"this synth has no presets, so Tidal's n is its pitch - save as... makes the first"
-		});
+			"no presets: tidal's n is the pitch - save as... makes the first"
+		}), nil).spacing_(4);
+		m[\presetNames].do { |str, i|
+			var label = "% %".format(i, str), bw = label.bounds(smallFont).width + 16;
+			var b = Button().fixedWidth_(bw).fixedHeight_(18).font_(smallFont);
+			b.action = { this.previewSelectPreset(i) };
+			hints.attach(b, "%:% \"%\" - sets every knob to it and plays".format(m[\name], i, str));
+			presetChips = presetChips.add(b);
+			if(row.notEmpty and: { x + bw + 3 > width }) { rows = rows.add(row); row = []; x = 0 };
+			row = row.add(b);
+			x = x + bw + 3;
+		};
+		if(row.notEmpty) { rows = rows.add(row) };
+		this.prPaintPresetChips;
 
-		orbitMenu = PopUpMenu().fixedWidth_(78).font_(smallFont)
-			.items_(dirt.orbits.collect { |o, i| "orbit " ++ i }).value_(m[\orbit]);
-		orbitMenu.action = { |v| m[\orbit] = v.value };
-		hints.attach(orbitMenu, "the orbit the preview plays into, with its effects and fader");
-
-		playBtn = this.prButton("play", 44, { this.previewPlay },
-			"play one note of the synth with these settings - releasing a knob plays too");
-		copyBtn = this.prButton("copy", 44, { this.previewCopy },
-			"put it on the clipboard as Tidal: s, n, note, and the parameters moved away from the preset");
-		randomBtn = this.prButton("random", 54, { this.previewRandomize; this.previewPlay },
-			"every knob somewhere in its range, and play it - the note, preset and sustain stay");
-		resetBtn = this.prButton("reset", 44, { this.previewReset; this.previewPlay },
-			"every knob back to the preset");
 		saveBtn = this.prButton("save as...", 66, { this.previewSaveDialog },
-			"the knobs as a new preset at the end of the menu, under a name - kept on this machine");
+			"the knobs as a new preset at the end, under a name - kept on this machine");
 		deleteBtn = Button().fixedWidth_(52).states_([
 			["delete", colText, Color.grey(0.26)], ["sure?", Color.black, colWarn]
 		]).enabled_(m[\presets] > 0);
@@ -3879,72 +4082,155 @@ SDGWindow {
 				{ deleteArmed = false; if(b.isClosed.not) { b.value = 0 } }.defer(3);
 			}
 		};
-		hints.attach(deleteBtn, "take the preset shown out of the synth - click twice; the ones after it move down by one n");
+		hints.attach(deleteBtn, "take the lit preset out of the synth - click twice; the ones after it move down by one n");
+		// a disabled Button keeps its states' colours in Qt: dim them
+		if(m[\presets] == 0) { deleteBtn.states = [["delete", colDim, Color.grey(0.2)], ["sure?", Color.black, colWarn]] };
 		restoreBtn = this.prButton("file presets", 74, { this.previewRestore },
 			"forget this machine's list and play the presets the synth's file registers").enabled_(own);
-		// a disabled Button keeps its states' colours in Qt: dim them
 		if(own.not) { restoreBtn.states = [["file presets", colDim, Color.grey(0.2)]] };
-		if(m[\presets] == 0) { deleteBtn.states = [["delete", colDim, Color.grey(0.2)], ["sure?", Color.black, colWarn]] };
 
-		cells = m[\params].collect { |key| this.prPreviewCell(key) };
-		cells = cells.add(this.prPreviewLengthCell);
-		canvas = View().background_(Color.grey(0.16));
-		canvas.layout = VLayout(*(cells.clump(6).collect { |row|
-			HLayout(*(row ++ [nil])).margins_(0).spacing_(4)
-		} ++ [nil])).margins_(0).spacing_(6);
-		scroll = ScrollView().autohidesScrollers_(true).hasBorder_(false)
-			.background_(Color.grey(0.16)).minHeight_(84).canvas_(canvas);
-
-		previewContent = View().layout_(VLayout(
-			HLayout(title, nil, label.("note"), noteBox, noteText, orbitMenu).spacing_(4),
-			HLayout(label.("n"), presetMenu, saveBtn, deleteBtn, restoreBtn, nil).spacing_(4),
-			HLayout(playBtn, copyBtn, randomBtn, resetBtn, nil).spacing_(4),
-			[scroll, stretch: 1]
-		).margins_(0).spacing_(4));
-		previewHolder.layout.add(previewContent);
+		^VLayout(
+			head,
+			*(rows.collect { |r| HLayout(*(r ++ [nil])).spacing_(3) }
+			++ [HLayout(saveBtn, deleteBtn, restoreBtn, nil).spacing_(4)])
+		).spacing_(4)
 	}
 
-	prPreviewCell { |key|
+	prPaintPresetChips {
+		var m = preview;
+		presetChips !? {
+			presetChips.do { |b, i|
+				var str = "% %".format(i, m[\presetNames][i]);
+				b.states = [[str] ++ if(i == m[\n]) { [Color.black, colAccent] } { [colText, Color.grey(0.26)] }]
+			}
+		}
+	}
+
+	// preset n: every knob to it, and play
+	previewSelectPreset { |n|
+		var m = preview;
+		if(m.isNil or: { m[\presets] == 0 }) { ^this };
+		m[\n] = n.clip(0, m[\presets] - 1);
+		this.prPaintPresetChips;
+		this.previewReset;
+		this.previewPlay;
+	}
+
+	// one parameter of the preview: its knob and value, then SDGParamInfo - name,
+	// scale with the value on it (lit once moved from the preset), what it does
+	prPreviewRow { |key, nameWidth|
 		var m = preview, spec = m[\specs][key];
+		var p = (m[\paramNotes] ? []).detect { |e| e[\name].asSymbol == key } ?? { (name: key, range: m[\ranges][key], text: "") };
+		var knob, box, info;
 		// a double click: the preset's value, as reset does for all of them
-		var knob = this.class.makeKnob(36, spec.minval < 0 and: { spec.maxval > 0 },
-			{ m[\start][key] !? { |v| spec.unmap(v) } });
-		var box = NumberBox().decimals_(3);
+		knob = this.class.makeKnob(28, spec.minval < 0 and: { spec.maxval > 0 }, { m[\start][key] !? { |v| spec.unmap(v) } });
+		box = NumberBox().decimals_(3).fixedWidth_(56).fixedHeight_(18).font_(smallFont).normalColor_(colText);
+		info = SDGParamInfo(nil, p, spec, nameWidth);
 		knob.value = spec.unmap(m[\values][key]);
 		box.value = m[\values][key];
+		info.set(m[\values][key], this.prPreviewChanged(m, key));
 		knob.action = { |k|
 			m[\values][key] = spec.map(k.value);
 			box.value = m[\values][key];
+			info.set(m[\values][key], this.prPreviewChanged(m, key));
+			this.prRefreshTidalLine;
 		};
 		knob.mouseUpAction = { this.previewPlay; nil };
 		box.action = { |b|
 			m[\values][key] = spec.constrain(b.value);
 			b.value = m[\values][key];
 			knob.value = spec.unmap(m[\values][key]);
+			info.set(m[\values][key], this.prPreviewChanged(m, key));
+			this.prRefreshTidalLine;
 			this.previewPlay;
 		};
-		m[\views][key] = [knob, box];
-		^this.prKnobCell(key.asString, knob, box,
-			"% - % - dial it and let go to hear it; copy writes the ones you moved".format(key, m[\ranges][key] ? "no range in the header"))
+		m[\views][key] = [knob, box, info];
+		hints.attach([knob, box, info.view],
+			"% - % - dial it and let go to hear it; copy writes the ones you moved".format(key, m[\ranges][key] ? "no range in the header"));
+		^HLayout(knob, box, [info.view, stretch: 1]).spacing_(6)
 	}
 
-	prPreviewLengthCell {
+	prPreviewLengthRow { |nameWidth|
 		var m = preview, spec = this.class.previewLengthSpec;
-		var knob = this.class.makeKnob(36, false, { m[\startSustain] !? { |v| spec.unmap(v) } });
-		var box = NumberBox().decimals_(3);
+		var knob = this.class.makeKnob(28, false, { m[\startSustain] !? { |v| spec.unmap(v) } });
+		var box = NumberBox().decimals_(3).fixedWidth_(56).fixedHeight_(18).font_(smallFont).normalColor_(colText);
+		var info = SDGParamInfo(nil, (name: \sustain, range: "0.05 to 8 s",
+			text: "how long the note is held; a drum voice only shortens (a choke)"), spec, nameWidth);
+		var changed = { (m[\sustain] - m[\startSustain]).abs > 1e-4 };
 		knob.value = spec.unmap(m[\sustain]);
 		box.value = m[\sustain];
-		knob.action = { |k| m[\sustain] = spec.map(k.value); box.value = m[\sustain] };
+		info.set(m[\sustain], changed.value);
+		knob.action = { |k|
+			m[\sustain] = spec.map(k.value);
+			box.value = m[\sustain];
+			info.set(m[\sustain], changed.value);
+			this.prRefreshTidalLine;
+		};
 		knob.mouseUpAction = { this.previewPlay; nil };
 		box.action = { |b|
 			m[\sustain] = spec.constrain(b.value);
 			b.value = m[\sustain];
 			knob.value = spec.unmap(m[\sustain]);
+			info.set(m[\sustain], changed.value);
+			this.prRefreshTidalLine;
 			this.previewPlay;
 		};
-		m[\views][\sustain] = [knob, box];
-		^this.prKnobCell("sustain", knob, box,
-			"sustain - how long the note is held, in seconds; a drum voice only shortens (a choke)")
+		m[\views][\sustain] = [knob, box, info];
+		hints.attach([knob, box, info.view], "sustain - how long the note is held, in seconds; a drum voice only shortens (a choke)");
+		^HLayout(knob, box, [info.view, stretch: 1]).spacing_(6)
+	}
+
+	// play, random, reset, then the note and the orbit the preview plays into
+	prPreviewPlayRow {
+		var m = preview, noteBox, noteText, orbitMenu, playBtn, randomBtn, resetBtn;
+		var noteName = { |note|
+			var midi = (note + 60).round.asInteger;
+			SDGSampleTags.noteNames[midi % 12].toLower ++ (midi div: 12)
+		};
+		noteBox = NumberBox().fixedWidth_(40).fixedHeight_(18).decimals_(0).step_(1).clipLo_(-48).clipHi_(48)
+			.value_(m[\note]).font_(smallFont).normalColor_(colText);
+		noteText = StaticText().string_(noteName.(m[\note])).stringColor_(colDim).font_(smallFont).fixedWidth_(26);
+		noteBox.action = { |b|
+			m[\note] = b.value.asInteger;
+			noteText.string = noteName.(m[\note]);
+			this.prRefreshTidalLine;
+			this.previewPlay;
+		};
+		hints.attach([noteBox, noteText], "note - semitones from the synth's own pitch, as Tidal's note: 0 is c5; changing it plays");
+		orbitMenu = PopUpMenu().fixedWidth_(72).font_(smallFont)
+			.items_(dirt.orbits.collect { |o, i| "orbit " ++ i }).value_(m[\orbit]);
+		orbitMenu.action = { |v| m[\orbit] = v.value };
+		hints.attach(orbitMenu, "the orbit the preview plays into, with its effects and fader");
+		playBtn = Button().fixedWidth_(50).states_([["play", Color.black, colPlay]]).action_({ this.previewPlay });
+		hints.attach(playBtn, "play one note of the synth with these settings - releasing a knob plays too; space in the list");
+		randomBtn = this.prButton("random", 54, { this.previewRandomize; this.previewPlay },
+			"every knob somewhere in its range, and play it - the note, preset and sustain stay");
+		resetBtn = this.prButton("reset", 44, { this.previewReset; this.previewPlay },
+			"every knob back to the preset");
+		^HLayout(playBtn, randomBtn, resetBtn, nil, this.prLabel("note"), noteBox, noteText, orbitMenu).spacing_(4)
+	}
+
+	// the sound as Tidal, following the knobs, and copy
+	prPreviewTidalRow {
+		var copyBtn = this.prButton("copy", 44, { this.previewCopy },
+			"put it on the clipboard as Tidal: s, n, note, and the parameters moved away from the preset");
+		previewTidalText = StaticText().font_(Font.monospace(10)).stringColor_(colText)
+			.background_(colWaveBg).minHeight_(18);
+		previewTidalText.mouseDownAction = { this.previewCopy; nil };
+		hints.attach(previewTidalText, "the sound as a line of Tidal: the preset, the note, and only the knobs you moved - click to copy");
+		this.prRefreshTidalLine;
+		^HLayout([previewTidalText, stretch: 1], copyBtn).spacing_(4)
+	}
+
+	prRefreshTidalLine {
+		var mono = Font.monospace(10), text;
+		previewTidalText !? { |t|
+			if(t.isClosed.not and: { preview.notNil }) {
+				text = this.prWrapped(this.previewCode, this.prPageWidth - 60, mono, colText).string;
+				t.string = " " ++ text.replace("\n", "\n ");
+				t.fixedHeight = (text.count { |c| c == $\n } + 1) * 14 + 4;
+			}
+		}
 	}
 
 	// words wrapped to the width of the notes, every line after the first indented
@@ -3994,15 +4280,13 @@ SDGWindow {
 	// What make in the new... dialog does: SuperDirtGUI:newFile, then the new name
 	// selected in its list and the file open as a document. Answers the path, or nil.
 	makeFile { |kind, name, from|
-		var file = sdg.newFile(kind, name, from), list;
+		var file = sdg.newFile(kind, name, from);
 		if(file.isNil) {
 			hints.note("no new % - the post window says why".format(SuperDirtGUI.kindLabel(kind)));
 			^nil
 		};
 		this.refreshLoaded;
-		list = loadedLists !? { loadedLists[kind] };
-		list !? { list.value = (loadedEntries[kind] ? []).detectIndex { |e| e[\path] == file } };
-		this.prLoadedSelect(kind);
+		this.prSelectEntry(kind, (loadedEntries[kind] ? []).detect { |e| e[\path] == file });
 		this.class.openCode(file, sdg);
 		^file
 	}
@@ -4092,7 +4376,6 @@ SDGWindow {
 		var path = entry !? { entry[\path] };
 		var here = path.notNil and: { File.exists(path) };
 		var label = SuperDirtGUI.kindLabel(kind);
-		this.prLoadedSelect(kind);
 		menu !? (_.destroy);
 		menu = Menu(
 			MenuAction(entry !? { (entry[\name] ?? { path.basename }).asString } ? "nothing selected").enabled_(false),
