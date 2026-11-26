@@ -1,0 +1,76 @@
+TITLE:: SDGVoicePlayer
+summary:: what a synth's window plays through inside SuperDirtGUI
+categories:: Libraries>SuperDirtGUI
+related:: Classes/SuperDirtGUI, Classes/SDGWindow, Classes/SynthVoiceWindow
+
+DESCRIPTION::
+A synth's window (window... on its page in the modules tab) is sc-synth-kit's link::Classes/SynthVoiceWindow::. Inside
+SuperDirtGUI it plays through this player: code::\dirt:: events into an orbit, so the sound goes through the orbit's effects
+and fader as Tidal's would; the synth's presets as SuperDirt holds them (link::Classes/SuperDirtGUI#-savePreset:: and the
+rest, kept on this machine by code::SDGSynthPresets::); the orbit's meter (code::dirt_rms::); the sound as a line of Tidal.
+
+A synth that is a voice class (sc-drum-machine's code::DMKick:: for code::sdgkick::) shows its class's panel; any other its
+code::panels/<synth>.scd:: here, or one made from its file's header.
+
+code::
+SynthVoiceWindow.open(SDGVoicePlayer(~sdg, \sdgkick));    // what window... does
+::
+
+CLASSMETHODS::
+
+METHOD:: new
+ARGUMENT:: sdg
+the link::Classes/SuperDirtGUI::.
+ARGUMENT:: name
+the synth.
+
+INSTANCEMETHODS::
+
+METHOD:: sdg
+METHOD:: name
+METHOD:: title
+METHOD:: desc
+METHOD:: notes
+METHOD:: isDrum
+METHOD:: panel
+What the window asks of the synth.
+
+METHOD:: presetNames
+METHOD:: presetValues
+ARGUMENT:: i
+METHOD:: hasOwnPresets
+METHOD:: savePreset
+ARGUMENT:: str
+ARGUMENT:: values
+METHOD:: removePreset
+ARGUMENT:: i
+METHOD:: restorePresets
+The presets, through SuperDirtGUI.
+
+METHOD:: outputs
+METHOD:: output
+The orbits, and the one it plays into.
+
+METHOD:: play
+One code::\dirt:: event.
+ARGUMENT:: values
+ARGUMENT:: n
+ARGUMENT:: note
+ARGUMENT:: sustain
+
+METHOD:: codeLabel
+METHOD:: codeFor
+The sound as a line of Tidal.
+ARGUMENT:: n
+ARGUMENT:: note
+ARGUMENT:: sustain
+ARGUMENT:: changed
+
+METHOD:: edit
+Open the synth's file.
+
+METHOD:: startMeter
+ARGUMENT:: func
+METHOD:: stopMeter
+METHOD:: update
+METHOD:: free

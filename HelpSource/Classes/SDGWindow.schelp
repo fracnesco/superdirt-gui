@@ -128,7 +128,7 @@ kind's own row - and says as you type whether the name will do
 loaded, selected and opened. A right click on a name offers the same, shows the file in the
 Finder, or copies its path.
 
-For a synth, window... opens its own window, link::Classes/SDGSynthWindow:: (also open its window... in the right-click menu): a display, macros, morph, vary, its presets, to explore it and save new ones. The page itself is the preview: the presets as a row of buttons - Tidal's code::n::, the one
+For a synth, window... opens its own window, link::Classes/SynthVoiceWindow:: (sc-synth-kit), through link::Classes/SDGVoicePlayer:: (also open its window... in the right-click menu): a display, macros, morph, vary, its presets, to explore it and save new ones. The page itself is the preview: the presets as a row of buttons - Tidal's code::n::, the one
 playing lit, a knob and a value on every parameter's row (the range written in the header is the
 knob's: link::#*previewSpec::; the dot on the scale lights up once the knob is away from the
 preset), one row for code::sustain::, and under the page, always in view, play, random, reset,
@@ -523,7 +523,7 @@ What the modules tab's list shows: an IdentityDictionary from kind to
 link::Classes/SuperDirtGUI#-entries::.
 
 METHOD:: openSynthWindow
-A synth's own window, link::Classes/SDGSynthWindow::; the hint bar says why when there is none.
+A synth's own window, link::Classes/SynthVoiceWindow:: (sc-synth-kit), through link::Classes/SDGVoicePlayer::; the hint bar says why when there is none.
 ARGUMENT:: synth
 
 METHOD:: previewSelectPreset

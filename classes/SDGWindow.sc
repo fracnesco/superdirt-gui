@@ -3707,7 +3707,7 @@ SDGWindow {
 			"the file, open in the IDE - save it and it is read again");
 		newBtn = this.prButton("new...", 50, { this.newFileDialog(kind, entry[\name]) },
 			"a new % file: a copy of this one under a name you give; it opens in the IDE".format(SuperDirtGUI.kindLabel(kind)));
-		// a synth's own window: explore it, make presets (SDGSynthWindow, needs sc-fx-kit)
+		// a synth's own window: explore it, make presets (sc-synth-kit's SynthVoiceWindow, needs sc-fx-kit)
 		items = items.add(HLayout(*([title, kindText, nil] ++ if(kind == \synths and: { entry[\name].notNil }) {
 			[this.prButton("window...", 70, { this.openSynthWindow(entry[\name]) },
 				"its own window: a display of what the knobs do, macros, morph, vary, presets - to explore it and save new ones")]
@@ -4266,12 +4266,13 @@ SDGWindow {
 		)
 	}
 
-	// a synth's own window (SDGSynthWindow); says why when there is none
+	// a synth's own window (sc-synth-kit's SynthVoiceWindow); says why when there is none
 	openSynthWindow { |synth|
-		var w;
+		var w, win = \SynthVoiceWindow.asClass;
 		if(synth.isNil) { ^hints.note("pick a synth first") };
-		if(SDGSynthWindow.isAvailable.not) { ^hints.note("the synth windows need sc-fx-kit - install.scd lists it") };
-		w = SDGSynthWindow.open(sdg, synth);
+		if(win.isNil) { ^hints.note("the synth windows need sc-synth-kit - install.scd lists it") };
+		if(win.isAvailable.not) { ^hints.note("the synth windows need sc-fx-kit - install.scd lists it") };
+		w = win.open(SDGVoicePlayer(sdg, synth));
 		if(w.isNil) { hints.note("% has no window - the post window says why".format(synth)) };
 		^w
 	}
